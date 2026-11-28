@@ -36,4 +36,24 @@ class Endpoint {
 
   static String search(String query) =>
       '/search?query=${Uri.encodeQueryComponent(query)}';
+
+  static String rwaList() {
+    return '/rwas/list';
+  }
+
+  static String rwaMarkets() {
+    return '/rwas/markets';
+  }
+
+  static String rwaDetails(String id) {
+    return '/rwas/$id';
+  }
+
+  static String rwaIssuers() {
+    return '/rwas/issuers/list';
+  }
+
+  static String rwaIssuerDetails(String id) {
+    return '/rwas/issuers/$id';
+  }
 }
