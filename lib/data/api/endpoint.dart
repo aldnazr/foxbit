@@ -22,6 +22,14 @@ class Endpoint {
     return '/coins/$coinId/market_chart?vs_currency=$vsCurrency&days=$days';
   }
 
+  static String ohlc({
+    required String coinId,
+    required Object days,
+    required String vsCurrency,
+  }) {
+    return '/coins/$coinId/ohlc?vs_currency=$vsCurrency&days=$days';
+  }
+
   static String trending() {
     return "/search/trending";
   }

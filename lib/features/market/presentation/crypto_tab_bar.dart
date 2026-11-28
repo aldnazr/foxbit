@@ -3,18 +3,14 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/features/market/application/market_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
+import 'package:foxbit/shared/widgets/coin_price_column.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
-import 'package:foxbit/shared/widgets/null_text.dart';
-import 'package:foxbit/shared/widgets/price_change_icon.dart';
 import 'package:foxbit/core/utils/util.dart';
 
-class CryptoTabBar extends ConsumerWidget {
-  const CryptoTabBar({super.key});
-
+class const CryptoTabBar({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currency = ref.watch(currencyControllerProvider);
@@ -179,38 +175,11 @@ class CryptoTabBar extends ConsumerWidget {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            coin.currentPrice == null
-                                ? const NullText()
-                                : Text(
-                                    Formatter.formatCurrency(
-                                      coin.currentPrice!,
-                                      currency: currency,
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 14.0,
-                                      fontWeight: FontWeight.w700,
-                                      color: defaultTitleColor(context),
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                            coin.priceChangePercentage24h == null
-                                ? const NullText()
-                                : Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: PriceChangeIcon(
-                                      coin.priceChangePercentage24h! > 0,
-                                      label: Formatter.formatPercent(
-                                        coin.priceChangePercentage24h!,
-                                      ),
-                                    ),
-                                  ),
-                          ],
+                        CoinPriceColumn(
+                          price: coin.currentPrice,
+                          priceChangePercentage24h:
+                              coin.priceChangePercentage24h,
+                          currency: currency,
                         ),
                         if (spark != null && spark.length > 2) ...[
                           const SizedBox(width: 14),

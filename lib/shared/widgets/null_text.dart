@@ -13,7 +13,7 @@ class const NullText({super.key}) extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        'Null',
+        'Tidak ada data',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w500,

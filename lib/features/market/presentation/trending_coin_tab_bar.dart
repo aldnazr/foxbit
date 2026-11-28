@@ -3,13 +3,12 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
-import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/features/market/application/market_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
+import 'package:foxbit/shared/widgets/coin_price_column.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
-import 'package:foxbit/shared/widgets/price_change_icon.dart';
 
 class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
   @override
@@ -153,39 +152,10 @@ class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(fontSize: 12, letterSpacing: 0.5),
                     ),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        price == null
-                            ? Semantics(
-                                label: 'Harga belum tersedia',
-                                child: const Text(
-                                  '--',
-                                  style: TextStyle(
-                                    fontSize: 14.0,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              )
-                            : Text(
-                                Formatter.formatCurrency(
-                                  price,
-                                  currency: currency,
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 14.0,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: PriceChangeIcon(
-                            priceChange > 0,
-                            label: Formatter.formatPercent(priceChange),
-                          ),
-                        ),
-                      ],
+                    trailing: CoinPriceColumn(
+                      price: price,
+                      priceChangePercentage24h: priceChange,
+                      currency: currency,
                     ),
                   ),
                 ],

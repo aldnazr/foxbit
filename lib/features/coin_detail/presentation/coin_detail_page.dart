@@ -6,11 +6,15 @@ import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/coin_detail/application/coin_detail_controller.dart';
+import 'package:foxbit/features/coin_detail/widgets/candle_chart.dart';
+import 'package:foxbit/features/coin_detail/widgets/candle_summary.dart';
 import 'package:foxbit/features/coin_detail/widgets/chart_formatters.dart';
+import 'package:foxbit/features/coin_detail/widgets/chart_type_toggle.dart';
 import 'package:foxbit/features/coin_detail/widgets/coin_detail_skeleton.dart';
 import 'package:foxbit/features/coin_detail/widgets/price_chart.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
+import 'package:foxbit/shared/models/candle_point.dart';
 import 'package:foxbit/shared/models/chart_point.dart';
 import 'package:foxbit/shared/models/coin_detail.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
@@ -34,16 +38,29 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
   final _textCoinController = TextEditingController();
   final _textCurrencyController = TextEditingController();
   final _scrub = ValueNotifier<ChartPoint?>(null);
+  final _candleScrub = ValueNotifier<CandlePoint?>(null);
+  late final Listenable _readouts = Listenable.merge([_scrub, _candleScrub]);
+  ChartType _chartType = ChartType.line;
   DisplayCurrency? _converterCurrency;
 
-  static const _ranges = ['1D', '1W', '1M', '1Y', 'All'];
+  static const _ranges = ['1D', '7D', '14D', '1M', '1Y', 'All'];
 
   @override
   void dispose() {
     _textCoinController.dispose();
     _textCurrencyController.dispose();
     _scrub.dispose();
+    _candleScrub.dispose();
     super.dispose();
+  }
+
+  void _setChartType(ChartType type) {
+    if (type == _chartType) return;
+    setState(() {
+      _chartType = type;
+      _scrub.value = null;
+      _candleScrub.value = null;
+    });
   }
 
   double _marketPrice(CoinDetail detail, DisplayCurrency currency) {
@@ -198,17 +215,137 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
 
           final positive = positiveColor(context);
           final negative = negativeColor(context);
-          final change24h = detail.marketData.changes['24h'];
           final range = state.range;
+          final change = changePercent(points);
           final intraday = isIntraday(points);
           final reducedMotion = MediaQuery.disableAnimationsOf(context);
+          final candlesAsync = _chartType == ChartType.candle
+              ? ref.watch(coinCandlesProvider(id, currency, range))
+              : null;
+          final candles = candlesAsync?.value;
+          final candleIntraday =
+              candles != null &&
+              candles.length > 1 &&
+              candles[1].time.difference(candles[0].time) <
+                  const Duration(hours: 20);
+
+          Widget chartArea;
+          if (candlesAsync == null) {
+            chartArea = AnimatedOpacity(
+              duration: reducedMotion ? Duration.zero : AppDesign.base,
+              opacity: state.isRangeLoading ? 0.4 : 1,
+              child: points.length < 2
+                  ? Center(
+                      child: state.isRangeLoading
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
+                              child: Text(
+                                'Belum ada data grafik untuk rentang ini.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: defaultSecondaryColor(context),
+                                ),
+                              ),
+                            ),
+                    )
+                  : IgnorePointer(
+                      ignoring: state.isRangeLoading,
+                      child: PriceChart(
+                        points: points,
+                        currency: currency,
+                        lineColor: points.first.price <= points.last.price
+                            ? positive
+                            : negative,
+                        onScrub: (point) => _scrub.value = point,
+                      ),
+                    ),
+            );
+          } else {
+            chartArea = candlesAsync.when(
+              loading: () => Center(
+                child: Semantics(
+                  label: 'Memuat grafik candlestick',
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+              error: (err, st) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Candlestick gagal dimuat.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: defaultSecondaryColor(context),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 4,
+                        children: [
+                          TextButton(
+                            onPressed: () => ref.invalidate(
+                              coinCandlesProvider(id, currency, range),
+                            ),
+                            child: const Text('Coba lagi'),
+                          ),
+                          TextButton(
+                            onPressed: () => _setChartType(ChartType.line),
+                            child: const Text('Pakai grafik garis'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              data: (data) => data.length < 2
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          'Belum ada data candlestick untuk rentang ini.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: defaultSecondaryColor(context),
+                          ),
+                        ),
+                      ),
+                    )
+                  : CandleChart(
+                      candles: data,
+                      currency: currency,
+                      upColor: positive,
+                      downColor: negative,
+                      onScrub: (candle) => _candleScrub.value = candle,
+                    ),
+            );
+          }
 
           return RefreshIndicator(
-            onRefresh: () {
+            onRefresh: () async {
               _scrub.value = null;
-              return ref
+              _candleScrub.value = null;
+              final detailRefresh = ref
                   .read(coinDetailControllerProvider(id, currency).notifier)
                   .refresh();
+              if (_chartType != ChartType.candle) {
+                await detailRefresh;
+                return;
+              }
+              await Future.wait([
+                detailRefresh,
+                ref.refresh(coinCandlesProvider(id, currency, range).future),
+              ]);
             },
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20.0),
@@ -219,70 +356,109 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                     width: double.infinity,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 4.0),
-                      child: ValueListenableBuilder<ChartPoint?>(
-                        valueListenable: _scrub,
-                        builder: (context, scrub, _) {
-                          final price =
-                              scrub?.price ??
-                              detail.marketData.currentPrice[currency.name];
+                      child: Row(
+                        crossAxisAlignment: .center,
+                        children: [
+                          Expanded(
+                            child: ListenableBuilder(
+                              listenable: _readouts,
+                              builder: (context, _) {
+                                final lineScrub = _scrub.value;
+                                final candleScrub = _candleScrub.value;
+                                final isCandle = _chartType == ChartType.candle;
+                                final scrubTime = isCandle
+                                    ? candleScrub?.time
+                                    : lineScrub?.time;
+                                final price =
+                                    (isCandle
+                                        ? candleScrub?.close
+                                        : lineScrub?.price) ??
+                                    detail.marketData.currentPrice[currency
+                                        .name];
 
-                          return Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              if (price != null)
-                                Text(
-                                  Formatter.formatCurrency(
-                                    price,
-                                    currency: currency,
-                                  ),
-                                  style: TextStyle(
-                                    fontFamily: 'SFPro',
-                                    fontSize: 32.0,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -1,
-                                    color: defaultTitleColor(context),
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                              const SizedBox(width: 10),
-                              if (scrub != null)
-                                Text(
-                                  formatPointTime(
-                                    scrub.time,
-                                    intraday: intraday,
-                                  ),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: defaultSecondaryColor(context),
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                )
-                              else if (change24h == null)
-                                const NullText()
-                              else
-                                Row(
+                                return Column(
+                                  crossAxisAlignment: .start,
                                   children: [
-                                    PriceChangeIcon(
-                                      change24h > 0,
-                                      label: Formatter.formatPercent(change24h),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '(24H)',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w500,
-                                        color: defaultTertiaryColor(context),
+                                    if (price != null)
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          Formatter.formatCurrency(
+                                            price,
+                                            currency: currency,
+                                          ),
+                                          style: TextStyle(
+                                            fontFamily: 'SFPro',
+                                            fontSize: 32.0,
+                                            fontWeight: .w800,
+                                            letterSpacing: -1.5,
+                                            color: defaultTitleColor(context),
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                    const SizedBox(width: 8),
+                                    if (scrubTime != null)
+                                      Text(
+                                        formatPointTime(
+                                          scrubTime,
+                                          intraday: isCandle
+                                              ? candleIntraday
+                                              : intraday,
+                                        ),
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                          letterSpacing: -0.5,
+                                          color: defaultSecondaryColor(context),
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      )
+                                    else if (change == null)
+                                      const NullText()
+                                    else
+                                      AnimatedOpacity(
+                                        duration: reducedMotion
+                                            ? Duration.zero
+                                            : AppDesign.base,
+                                        opacity: state.isRangeLoading ? 0.4 : 1,
+                                        child: Row(
+                                          children: [
+                                            PriceChangeIcon(
+                                              change > 0,
+                                              label: Formatter.formatPercent(
+                                                change,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              '(${_rangeChangeLabel(range)})',
+                                              style: TextStyle(
+                                                fontWeight: .w600,
+                                                letterSpacing: -0.5,
+                                                color: defaultTertiaryColor(
+                                                  context,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                   ],
-                                ),
-                            ],
-                          );
-                        },
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ChartTypeToggle(
+                            selected: _chartType,
+                            onChanged: _setChartType,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -292,6 +468,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                     selected: range,
                     onSelected: (r) {
                       _scrub.value = null;
+                      _candleScrub.value = null;
                       ref
                           .read(
                             coinDetailControllerProvider(id, currency).notifier,
@@ -300,44 +477,21 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 230,
-                    child: AnimatedOpacity(
-                      duration: reducedMotion ? Duration.zero : AppDesign.base,
-                      opacity: state.isRangeLoading ? 0.4 : 1,
-                      child: points.length < 2
-                          ? Center(
-                              child: state.isRangeLoading
-                                  ? const SizedBox.shrink()
-                                  : Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 24,
-                                      ),
-                                      child: Text(
-                                        'Belum ada data grafik untuk rentang ini.',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: defaultSecondaryColor(context),
-                                        ),
-                                      ),
-                                    ),
-                            )
-                          : IgnorePointer(
-                              ignoring: state.isRangeLoading,
-                              child: PriceChart(
-                                points: points,
-                                currency: currency,
-                                lineColor:
-                                    points.first.price <= points.last.price
-                                    ? positive
-                                    : negative,
-                                onScrub: (point) => _scrub.value = point,
-                              ),
-                            ),
+                  SizedBox(height: 230, child: chartArea),
+                  if (candles != null && candles.length >= 2) ...[
+                    const SizedBox(height: 8),
+                    ValueListenableBuilder<CandlePoint?>(
+                      valueListenable: _candleScrub,
+                      builder: (context, scrub, _) => CandleSummary(
+                        candle: scrub ?? candles.last,
+                        currency: currency,
+                        upColor: positive,
+                        downColor: negative,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
+                  ] else
+                    const SizedBox(height: 16),
                   Card(
                     shape: RoundedRectangleBorder(
                       borderRadius: .circular(AppDesign.r10),
@@ -433,17 +587,13 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
   }
 }
 
-class _RangeChips extends StatelessWidget {
-  final List<String> ranges;
-  final String selected;
-  final ValueChanged<String> onSelected;
+String _rangeChangeLabel(String range) => range == '1D' ? '24H' : range;
 
-  const _RangeChips({
-    required this.ranges,
-    required this.selected,
-    required this.onSelected,
-  });
-
+class const _RangeChips({
+  required final List<String> ranges,
+  required final String selected,
+  required final ValueChanged<String> onSelected,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -477,7 +627,6 @@ class _RangeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final outline = Theme.of(context).colorScheme.outline;
     final accent = appAccentColor(context);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -510,17 +659,18 @@ class _RangeChip extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: selected
-                      ? accent.withValues(alpha: 0.12)
-                      : Colors.transparent,
+                      ? accent.withValues(alpha: 0.18)
+                      : defaultContainer(context),
                   borderRadius: BorderRadius.circular(AppDesign.full),
-                  border: Border.all(color: selected ? accent : outline),
                 ),
                 child: Text(
                   label,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? accent : defaultSecondaryColor(context),
+                    color: selected
+                        ? defaultTitleColor(context)
+                        : defaultSecondaryColor(context),
                   ),
                 ),
               ),

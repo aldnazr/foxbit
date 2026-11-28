@@ -19,20 +19,13 @@ typedef _Palette = ({Color grid, Color muted, Color background, Color text});
 ///
 /// [onScrub] dipanggil dengan titik terdekat saat jari menahan lalu menggeser
 /// di atas chart, dan dengan null saat jari dilepas.
-class PriceChart extends StatefulWidget {
-  const PriceChart({
-    super.key,
-    required this.points,
-    required this.currency,
-    required this.lineColor,
-    this.onScrub,
-  });
-
-  final List<ChartPoint> points;
-  final DisplayCurrency currency;
-  final Color lineColor;
-  final ValueChanged<ChartPoint?>? onScrub;
-
+class const PriceChart({
+  super.key,
+  required final List<ChartPoint> points,
+  required final DisplayCurrency currency,
+  required final Color lineColor,
+  final ValueChanged<ChartPoint?>? onScrub,
+}) extends StatefulWidget {
   @override
   State<PriceChart> createState() => _PriceChartState();
 }
@@ -151,16 +144,14 @@ class _PriceChartState extends State<PriceChart> {
   }
 }
 
-class _ChartStats {
-  const _ChartStats({
-    required this.min,
-    required this.max,
-    required this.startMs,
-    required this.spanMs,
-    required this.priceTicks,
-    required this.timeTicks,
-  });
-
+class const _ChartStats({
+  required final double min,
+  required final double max,
+  required final int startMs,
+  required final int spanMs,
+  required final PriceTicks priceTicks,
+  required final List<TimeTick> timeTicks,
+}) {
   factory _ChartStats.from(List<ChartPoint> points) {
     if (points.length < 2) {
       return const _ChartStats(
@@ -201,13 +192,6 @@ class _ChartStats {
     );
   }
 
-  final double min;
-  final double max;
-  final int startMs;
-  final int spanMs;
-  final PriceTicks priceTicks;
-  final List<TimeTick> timeTicks;
-
   /// Titik terdekat ke posisi [fraction] (0 sampai 1) di sepanjang sumbu waktu.
   int nearestIndex(List<ChartPoint> points, double fraction) {
     final target = startMs + fraction.clamp(0.0, 1.0) * spanMs;
@@ -230,18 +214,17 @@ class _ChartStats {
   }
 }
 
-class _Geometry {
-  _Geometry(this.points, this.stats, Size size)
-    : plot = Rect.fromLTRB(
-        0,
-        _topPadding,
-        size.width,
-        size.height - _axisHeight,
-      );
-
-  final List<ChartPoint> points;
-  final _ChartStats stats;
-  final Rect plot;
+class _Geometry(
+  final List<ChartPoint> points,
+  final _ChartStats stats,
+  Size size,
+) {
+  final Rect plot = Rect.fromLTRB(
+    0,
+    _topPadding,
+    size.width,
+    size.height - _axisHeight,
+  );
 
   double xOfTime(DateTime time) =>
       plot.left +
@@ -253,21 +236,13 @@ class _Geometry {
       plot.bottom - (price - stats.min) / (stats.max - stats.min) * plot.height;
 }
 
-class _ChartPainter extends CustomPainter {
-  _ChartPainter({
-    required this.points,
-    required this.stats,
-    required this.palette,
-    required this.currency,
-    required this.lineColor,
-  });
-
-  final List<ChartPoint> points;
-  final _ChartStats stats;
-  final _Palette palette;
-  final DisplayCurrency currency;
-  final Color lineColor;
-
+class _ChartPainter({
+  required final List<ChartPoint> points,
+  required final _ChartStats stats,
+  required final _Palette palette,
+  required final DisplayCurrency currency,
+  required final Color lineColor,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
@@ -377,20 +352,14 @@ class _ChartPainter extends CustomPainter {
       oldDelegate.lineColor != lineColor;
 }
 
-class _CrosshairPainter extends CustomPainter {
-  _CrosshairPainter({
-    required this.hover,
-    required this.points,
-    required this.stats,
-    required this.palette,
-    required this.lineColor,
-  }) : super(repaint: hover);
-
-  final ValueListenable<int?> hover;
-  final List<ChartPoint> points;
-  final _ChartStats stats;
-  final _Palette palette;
-  final Color lineColor;
+class _CrosshairPainter({
+  required final ValueListenable<int?> hover,
+  required final List<ChartPoint> points,
+  required final _ChartStats stats,
+  required final _Palette palette,
+  required final Color lineColor,
+}) extends CustomPainter {
+  this : super(repaint: hover);
 
   @override
   void paint(Canvas canvas, Size size) {

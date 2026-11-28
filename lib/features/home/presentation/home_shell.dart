@@ -20,9 +20,7 @@ class const HomeShell({
       },
       child: Scaffold(
         body: navigationShell,
-        bottomNavigationBar: AppBottomNavBar(
-          navigationShell: navigationShell,
-        ),
+        bottomNavigationBar: AppBottomNavBar(navigationShell: navigationShell),
         extendBody: true,
       ),
     );

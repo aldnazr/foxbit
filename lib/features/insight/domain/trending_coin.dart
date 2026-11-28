@@ -9,7 +9,11 @@ abstract class TrendingCoin with _$TrendingCoin {
     @JsonKey(defaultValue: '') required String id,
     @JsonKey(defaultValue: '') required String name,
     @JsonKey(defaultValue: '') required String symbol,
-    @JsonKey(name: 'market_cap_rank', fromJson: _nullableIntFromJson, includeToJson: false)
+    @JsonKey(
+      name: 'market_cap_rank',
+      fromJson: _nullableIntFromJson,
+      includeToJson: false,
+    )
     int? marketCapRank,
     @JsonKey(name: 'small', includeToJson: false) String? small,
     @JsonKey(name: 'thumb', includeToJson: false) String? thumb,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:foxbit/core/config/env.dart';
+import 'package:foxbit/shared/models/candle_point.dart';
 import 'package:foxbit/shared/models/chart_point.dart';
 import 'package:foxbit/shared/models/coin_detail.dart';
 import 'package:foxbit/shared/models/market_model.dart';
@@ -81,6 +82,32 @@ class CoinGeckoApi {
     } else {
       throw Exception("Failed to fetch data: ${response.statusCode}");
     }
+  }
+
+  Future<List<CandlePoint>> getOhlc(String endpoint) async {
+    final url = Uri.parse("$_baseUrl$endpoint");
+    final response = await http.get(url, headers: _header);
+
+    if (response.statusCode != 200) {
+      throw Exception("Failed to fetch data: ${response.statusCode}");
+    }
+
+    final decoded = jsonDecode(response.body);
+    if (decoded is! List) return const [];
+    final candles = <CandlePoint>[];
+    for (final row in decoded) {
+      if (row is! List || row.length < 5) continue;
+      if (row[0] is! num ||
+          row[1] is! num ||
+          row[2] is! num ||
+          row[3] is! num ||
+          row[4] is! num) {
+        continue;
+      }
+      candles.add(CandlePoint.fromRow(row));
+    }
+    candles.sort((a, b) => a.time.compareTo(b.time));
+    return candles;
   }
 
   Future<SearchCoinModel> searchCoins(String endpoint) async {

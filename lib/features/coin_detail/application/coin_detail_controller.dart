@@ -2,6 +2,7 @@ import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/data/api/coin_gecko_api.dart';
 import 'package:foxbit/data/api/endpoint.dart';
 import 'package:foxbit/features/coin_detail/state/coin_detail_state.dart';
+import 'package:foxbit/shared/models/candle_point.dart';
 import 'package:foxbit/shared/models/chart_point.dart';
 import 'package:foxbit/shared/models/coin_detail.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -10,11 +11,25 @@ part 'coin_detail_controller.g.dart';
 
 const _rangeDays = <String, Object>{
   '1D': 1,
-  '1W': 7,
+  '7D': 7,
+  '14D': 14,
   '1M': 30,
   '1Y': 365,
   'All': 'max',
 };
+
+@riverpod
+Future<List<CandlePoint>> coinCandles(
+  Ref ref,
+  String id,
+  DisplayCurrency currency,
+  String range,
+) {
+  final days = _rangeDays[range] ?? 1;
+  return CoinGeckoApi().getOhlc(
+    Endpoint.ohlc(coinId: id, days: days, vsCurrency: currency.name),
+  );
+}
 
 @riverpod
 class CoinDetailController extends _$CoinDetailController {
@@ -45,6 +60,7 @@ class CoinDetailController extends _$CoinDetailController {
       return;
     }
 
+    final previousRange = current.range;
     state = AsyncData(current.copyWith(range: range, isRangeLoading: true));
 
     try {
@@ -55,11 +71,17 @@ class CoinDetailController extends _$CoinDetailController {
           vsCurrency: currency.name,
         ),
       );
+      final latest = state.value;
+      if (latest == null || latest.range != range) return;
       state = AsyncData(
-        state.value!.copyWith(chartPoints: chartPoints, isRangeLoading: false),
+        latest.copyWith(chartPoints: chartPoints, isRangeLoading: false),
       );
     } catch (_) {
-      state = AsyncData(state.value!.copyWith(isRangeLoading: false));
+      final latest = state.value;
+      if (latest == null || latest.range != range) return;
+      state = AsyncData(
+        latest.copyWith(range: previousRange, isRangeLoading: false),
+      );
     }
   }
 

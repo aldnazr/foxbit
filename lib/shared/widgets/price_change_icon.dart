@@ -20,7 +20,12 @@ class PriceChangeIcon extends StatelessWidget {
         if (label != null)
           Text(
             label!,
-            style: TextStyle(fontWeight: FontWeight.w600, color: color),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: color,
+              letterSpacing: -0.5,
+            ),
           ),
       ],
     );

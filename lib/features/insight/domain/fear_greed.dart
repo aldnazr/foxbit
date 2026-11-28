@@ -8,12 +8,17 @@ abstract class FearGreed with _$FearGreed {
   const factory FearGreed({
     @JsonKey(name: 'data', fromJson: _valueFromData, includeToJson: false)
     required int value,
-    @JsonKey(name: 'data', fromJson: _classificationFromData, includeToJson: false)
+    @JsonKey(
+      name: 'data',
+      fromJson: _classificationFromData,
+      includeToJson: false,
+    )
     required String classification,
     @JsonKey(name: 'data', fromJson: _timestampFromData, includeToJson: false)
     DateTime? timestamp,
     @JsonKey(name: 'data', fromJson: _historyFromData, includeToJson: false)
-    @Default(<int>[]) List<int> history,
+    @Default(<int>[])
+    List<int> history,
   }) = _FearGreed;
 
   const FearGreed._();

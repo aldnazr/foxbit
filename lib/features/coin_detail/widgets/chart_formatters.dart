@@ -37,6 +37,13 @@ bool isIntraday(List<ChartPoint> points) =>
     points.length > 1 &&
     points[1].time.difference(points[0].time) < const Duration(hours: 20);
 
+double? changePercent(List<ChartPoint>? points) {
+  if (points == null || points.length < 2) return null;
+  final first = points.first.price;
+  if (first <= 0) return null;
+  return (points.last.price - first) / first * 100;
+}
+
 String formatPointTime(DateTime time, {required bool intraday}) =>
     (intraday ? _dayMonthTime : _dayMonthYear).format(time);
 

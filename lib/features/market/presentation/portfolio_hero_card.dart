@@ -1,18 +1,15 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
-import 'package:foxbit/shared/widgets/null_text.dart';
 import 'package:foxbit/shared/widgets/price_change_icon.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
-class PortfolioHeroCard extends ConsumerWidget {
-  const PortfolioHeroCard({super.key});
-
+class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currency = ref.watch(currencyControllerProvider);

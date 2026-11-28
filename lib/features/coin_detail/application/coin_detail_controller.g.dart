@@ -9,6 +9,87 @@ part of 'coin_detail_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(coinCandles)
+final coinCandlesProvider = CoinCandlesFamily._();
+
+final class CoinCandlesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CandlePoint>>,
+          List<CandlePoint>,
+          FutureOr<List<CandlePoint>>
+        >
+    with
+        $FutureModifier<List<CandlePoint>>,
+        $FutureProvider<List<CandlePoint>> {
+  CoinCandlesProvider._({
+    required CoinCandlesFamily super.from,
+    required (String, DisplayCurrency, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'coinCandlesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$coinCandlesHash();
+
+  @override
+  String toString() {
+    return r'coinCandlesProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<CandlePoint>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<CandlePoint>> create(Ref ref) {
+    final argument = this.argument as (String, DisplayCurrency, String);
+    return coinCandles(ref, argument.$1, argument.$2, argument.$3);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CoinCandlesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$coinCandlesHash() => r'7c55379f9286ed994439a9f47caa04eaaca4b0cb';
+
+final class CoinCandlesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<CandlePoint>>,
+          (String, DisplayCurrency, String)
+        > {
+  CoinCandlesFamily._()
+    : super(
+        retry: null,
+        name: r'coinCandlesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CoinCandlesProvider call(String id, DisplayCurrency currency, String range) =>
+      CoinCandlesProvider._(argument: (id, currency, range), from: this);
+
+  @override
+  String toString() => r'coinCandlesProvider';
+}
+
 @ProviderFor(CoinDetailController)
 final coinDetailControllerProvider = CoinDetailControllerFamily._();
 
