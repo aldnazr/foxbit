@@ -614,17 +614,11 @@ class const _RangeChips({
   }
 }
 
-class _RangeChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _RangeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
+class const _RangeChip({
+  required final String label,
+  required final bool selected,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = appAccentColor(context);
@@ -667,7 +661,8 @@ class _RangeChip extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    letterSpacing: -0.15,
+                    fontWeight: selected ? .w700 : .w500,
                     color: selected
                         ? defaultTitleColor(context)
                         : defaultSecondaryColor(context),
