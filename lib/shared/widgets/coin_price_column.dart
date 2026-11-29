@@ -23,8 +23,8 @@ class const CoinPriceColumn({
                 Formatter.formatCurrency(price!, currency: currency),
                 style: TextStyle(
                   fontSize: 14.0,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.8,
+                  fontWeight: .w700,
+                  letterSpacing: -1.1,
                   color: defaultTitleColor(context),
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),

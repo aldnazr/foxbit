@@ -40,7 +40,7 @@ class const AppBottomNavBar({
         16,
         0,
         16,
-        MediaQuery.viewPaddingOf(context).bottom + 6,
+        MediaQuery.viewPaddingOf(context).bottom + 8,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppDesign.full),
