@@ -44,8 +44,8 @@ class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
                         title: const Bone.text(words: 2),
                         subtitle: const Bone.text(words: 1),
                         trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: .center,
+                          crossAxisAlignment: .end,
                           children: const [
                             Bone.text(words: 1),
                             SizedBox(height: 4),

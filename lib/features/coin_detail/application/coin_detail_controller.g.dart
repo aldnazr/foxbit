@@ -132,7 +132,7 @@ final class CoinDetailControllerProvider
 }
 
 String _$coinDetailControllerHash() =>
-    r'234c2526dd4d697a0b0506b8f072d26ff65ecc36';
+    r'1a762565a3fef5c1d5067ad96c18ea80e525ca2c';
 
 final class CoinDetailControllerFamily extends $Family
     with

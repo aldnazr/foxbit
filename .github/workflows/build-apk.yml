@@ -50,4 +50,5 @@ jobs:
           tag_name: v${{ steps.version.outputs.name }}
           name: Release v${{ steps.version.outputs.name }}
           target_commitish: ${{ github.sha }}
+          generate_release_notes: true
           files: build/app/outputs/flutter-apk/app-release.apk

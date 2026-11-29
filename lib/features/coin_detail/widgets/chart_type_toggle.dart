@@ -57,8 +57,8 @@ class const _ChartTypeButton({
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: radius,
           onTap: onTap,
+          borderRadius: radius,
           splashColor: accent.withValues(alpha: 0.14),
           highlightColor: Colors.transparent,
           hoverColor: accent.withValues(alpha: 0.08),

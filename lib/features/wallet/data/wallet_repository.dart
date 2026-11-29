@@ -1,26 +1,23 @@
-import 'package:hive_ce/hive.dart';
+import 'package:foxbit/core/storage/hive_manager.dart';
 import 'package:foxbit/features/wallet/domain/watched_wallet.dart';
 
 class WalletRepository {
-  static const boxName = 'watchedWalletsBox';
-  static const key = 'wallets';
-
-  Future<Box> _box() async => Hive.openBox(boxName);
+  static const String _walletsKey = 'wallets';
 
   Future<List<WatchedWallet>> load() async {
-    final box = await _box();
-    final stored = box.get(key, defaultValue: []);
-    if (stored is List) {
-      return stored
-          .whereType<Map>()
-          .map((e) => WatchedWallet.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
-    }
-    return [];
+    final stored = await HiveManager.readMapList(
+      HiveManager.walletsBox,
+      _walletsKey,
+    );
+    return stored.map(WatchedWallet.fromJson).toList();
   }
 
-  Future<void> save(List<WatchedWallet> wallets) async {
-    final box = await _box();
-    await box.put(key, wallets.map((w) => w.toJson()).toList());
+  Future<void> save(List<WatchedWallet> wallets) {
+    final payload = wallets.map((wallet) => wallet.toJson()).toList();
+    return HiveManager.writeMapList(
+      HiveManager.walletsBox,
+      _walletsKey,
+      payload,
+    );
   }
 }
