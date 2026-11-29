@@ -41,6 +41,16 @@ class WalletsController extends _$WalletsController {
     await _repo.save(updated);
     state = AsyncData(updated);
   }
+
+  Future<void> rename(String id, String label) async {
+    final current = state.value ?? [];
+    final index = current.indexWhere((w) => w.id == id);
+    if (index < 0) return;
+    final updated = [...current];
+    updated[index] = current[index].copyWith(label: label.trim());
+    await _repo.save(updated);
+    state = AsyncData(updated);
+  }
 }
 
 @Riverpod(keepAlive: true)
@@ -53,7 +63,7 @@ EtherscanSource etherscanSource(Ref ref) =>
 
 @riverpod
 Future<WalletBalance> walletBalance(Ref ref, String walletId) async {
-  final wallets = await ref.watch(walletsControllerProvider.future);
+  final wallets = await ref.read(walletsControllerProvider.future);
   final wallet = wallets.firstWhere((w) => w.id == walletId);
   if (wallet.chain == Chain.btc) {
     final src = ref.read(mempoolSourceProvider);
@@ -68,7 +78,7 @@ Future<WalletBalance> walletBalance(Ref ref, String walletId) async {
 
 @riverpod
 Future<List<WalletTx>> walletTxs(Ref ref, String walletId) async {
-  final wallets = await ref.watch(walletsControllerProvider.future);
+  final wallets = await ref.read(walletsControllerProvider.future);
   final wallet = wallets.firstWhere((w) => w.id == walletId);
   if (wallet.chain == Chain.btc) {
     final src = ref.read(mempoolSourceProvider);
