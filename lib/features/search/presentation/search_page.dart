@@ -25,6 +25,23 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Timer? _debounce;
   String _rawQuery = '';
   String _query = '';
+  bool _branchActive = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (active == _branchActive) return;
+    _branchActive = active;
+    if (active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focusNode.requestFocus();
+      });
+    } else {
+      _focusNode.unfocus();
+    }
+  }
 
   @override
   void dispose() {
