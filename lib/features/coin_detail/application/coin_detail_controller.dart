@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/data/api/coin_gecko_api.dart';
 import 'package:foxbit/data/api/endpoint.dart';
@@ -33,10 +36,23 @@ Future<List<CandlePoint>> coinCandles(
 
 @riverpod
 class CoinDetailController extends _$CoinDetailController {
+  static const _pollInterval = Duration(seconds: 10);
+
   final _api = CoinGeckoApi();
+  Timer? _pollTimer;
+  bool _polling = false;
+  bool _disposed = false;
 
   @override
   Future<CoinDetailState> build(String id, DisplayCurrency currency) async {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(_pollInterval, (_) => _pollDetail());
+    ref.onDispose(() {
+      _disposed = true;
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    });
+
     final detailFuture = _api.getDetails(Endpoint.details(id));
     final chartFuture = _api.getMarketChart(
       Endpoint.marketChart(
@@ -52,6 +68,29 @@ class CoinDetailController extends _$CoinDetailController {
       detail: results[0] as CoinDetail,
       chartPoints: results[1] as List<ChartPoint>,
     );
+  }
+
+  Future<void> _pollDetail() async {
+    if (_disposed || _polling) return;
+    final current = state.value;
+    if (current == null || current.detail == null || state.isLoading) return;
+    if (WidgetsBinding.instance.lifecycleState != null &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+
+    _polling = true;
+    try {
+      final detail = await _api.getDetails(Endpoint.details(id));
+      if (_disposed) return;
+      final latest = state.value;
+      if (latest == null) return;
+      state = AsyncData(latest.copyWith(detail: detail));
+    } catch (_) {
+      return;
+    } finally {
+      _polling = false;
+    }
   }
 
   Future<void> setRange(String range) async {

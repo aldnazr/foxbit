@@ -11,6 +11,7 @@ import 'package:foxbit/features/coin_detail/widgets/candle_summary.dart';
 import 'package:foxbit/features/coin_detail/widgets/chart_formatters.dart';
 import 'package:foxbit/features/coin_detail/widgets/chart_type_toggle.dart';
 import 'package:foxbit/features/coin_detail/widgets/coin_detail_skeleton.dart';
+import 'package:foxbit/features/coin_detail/widgets/live_price_text.dart';
 import 'package:foxbit/features/coin_detail/widgets/price_chart.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
@@ -370,31 +371,29 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                 final scrubTime = isCandle
                                     ? candleScrub?.time
                                     : lineScrub?.time;
-                                final price =
-                                    (isCandle
-                                        ? candleScrub?.close
-                                        : lineScrub?.price) ??
-                                    detail.marketData.currentPrice[currency
-                                        .name];
+                                final livePrice = detail
+                                    .marketData
+                                    .currentPrice[currency.name];
+                                final scrubPrice = isCandle
+                                    ? candleScrub?.close
+                                    : lineScrub?.price;
+                                final price = scrubPrice ?? livePrice;
 
                                 return Column(
                                   crossAxisAlignment: .start,
                                   children: [
                                     if (price != null)
-                                      Text(
-                                        Formatter.formatCurrency(
-                                          price,
-                                          currency: currency,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
+                                      LivePriceText(
+                                        price: price,
+                                        livePrice: livePrice,
+                                        isLive: scrubPrice == null,
+                                        currency: currency,
+                                        style: const TextStyle(
                                           fontFamily: 'SFPro',
                                           fontSize: 32.0,
                                           fontWeight: .w800,
                                           letterSpacing: -1.5,
-                                          color: defaultTitleColor(context),
-                                          fontFeatures: const [
+                                          fontFeatures: [
                                             FontFeature.tabularFigures(),
                                           ],
                                         ),
