@@ -14,9 +14,8 @@ class const CoinPriceColumn({
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 1,
+      mainAxisAlignment: .center,
+      crossAxisAlignment: .end,
       children: [
         price == null
             ? const NullText()

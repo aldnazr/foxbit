@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foxbit/features/rwa/application/rwa_providers.dart';
+import 'package:foxbit/features/rwa/presentation/rwa_tab_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:foxbit/features/market/application/market_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,17 +19,19 @@ class const MarketPage({super.key}) extends ConsumerStatefulWidget {
 }
 
 class _MarketTabState extends ConsumerState<MarketPage> {
-  static const _tabs = ['All Coins', 'Trending Coins'];
+  static const _tabs = ['All Coins', 'Trending Coins', 'RWA'];
 
   int _index = 0;
 
   Future<void> _onRefresh() async {
-    final currency = ref.read(currencyControllerProvider);
     if (_index == 0) {
+      final currency = ref.read(currencyControllerProvider);
       await ref.read(marketControllerProvider(currency).notifier).refresh();
-    } else {
+    } else if (_index == 1) {
       ref.invalidate(fiatPricesProvider);
       await ref.read(topCoinsControllerProvider.notifier).refresh();
+    } else {
+      await refreshRwa(ref);
     }
   }
 
@@ -72,10 +76,11 @@ class _MarketTabState extends ConsumerState<MarketPage> {
                   isLoading: isLoadingPills,
                 ),
               ),
-              if (_index == 0)
-                const CryptoTabBar()
-              else
-                const TrendingCoinTabBar(),
+              switch (_index) {
+                0 => const CryptoTabBar(),
+                1 => const TrendingCoinTabBar(),
+                _ => const RwaTabBar(),
+              },
             ],
           ),
         ),
@@ -84,19 +89,12 @@ class _MarketTabState extends ConsumerState<MarketPage> {
   }
 }
 
-class _TabPillsDelegate extends SliverPersistentHeaderDelegate {
-  _TabPillsDelegate({
-    required this.tabs,
-    required this.selectedIndex,
-    required this.onSelect,
-    required this.isLoading,
-  });
-
-  final List<String> tabs;
-  final int selectedIndex;
-  final ValueChanged<int> onSelect;
-  final bool isLoading;
-
+class _TabPillsDelegate({
+  required final List<String> tabs,
+  required final int selectedIndex,
+  required final ValueChanged<int> onSelect,
+  required final bool isLoading,
+}) extends SliverPersistentHeaderDelegate {
   static const _height = 72.0;
 
   @override
@@ -141,22 +139,17 @@ class _TabPillsDelegate extends SliverPersistentHeaderDelegate {
                       ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? appAccentColor(context).withValues(alpha: 0.12)
-                            : Colors.transparent,
+                            ? appAccentColor(context).withValues(alpha: 0.18)
+                            : defaultContainer(context),
                         borderRadius: BorderRadius.circular(AppDesign.full),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
                       ),
                       child: Text(
                         tabs[i],
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
+                          fontWeight: selected ? .w700 : .w500,
                           color: selected
-                              ? appAccentColor(context)
+                              ? defaultTitleColor(context)
                               : defaultSecondaryColor(context),
                         ),
                       ),

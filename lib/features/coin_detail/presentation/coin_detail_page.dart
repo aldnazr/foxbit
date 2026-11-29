@@ -358,6 +358,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Row(
                         crossAxisAlignment: .center,
+                        spacing: 12,
                         children: [
                           Expanded(
                             child: ListenableBuilder(
@@ -365,7 +366,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                               builder: (context, _) {
                                 final lineScrub = _scrub.value;
                                 final candleScrub = _candleScrub.value;
-                                final isCandle = _chartType == ChartType.candle;
+                                final isCandle = _chartType == .candle;
                                 final scrubTime = isCandle
                                     ? candleScrub?.time
                                     : lineScrub?.time;
@@ -380,27 +381,24 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                   crossAxisAlignment: .start,
                                   children: [
                                     if (price != null)
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          Formatter.formatCurrency(
-                                            price,
-                                            currency: currency,
-                                          ),
-                                          style: TextStyle(
-                                            fontFamily: 'SFPro',
-                                            fontSize: 32.0,
-                                            fontWeight: .w800,
-                                            letterSpacing: -1.5,
-                                            color: defaultTitleColor(context),
-                                            fontFeatures: const [
-                                              FontFeature.tabularFigures(),
-                                            ],
-                                          ),
+                                      Text(
+                                        Formatter.formatCurrency(
+                                          price,
+                                          currency: currency,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: 'SFPro',
+                                          fontSize: 32.0,
+                                          fontWeight: .w800,
+                                          letterSpacing: -1.5,
+                                          color: defaultTitleColor(context),
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
                                         ),
                                       ),
-                                    const SizedBox(width: 8),
                                     if (scrubTime != null)
                                       Text(
                                         formatPointTime(
@@ -427,17 +425,19 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                             : AppDesign.base,
                                         opacity: state.isRangeLoading ? 0.4 : 1,
                                         child: Row(
+                                          spacing: 6,
                                           children: [
                                             PriceChangeIcon(
                                               change > 0,
                                               label: Formatter.formatPercent(
                                                 change,
                                               ),
+                                              fontSize: 14,
                                             ),
-                                            const SizedBox(width: 6),
                                             Text(
                                               '(${_rangeChangeLabel(range)})',
                                               style: TextStyle(
+                                                fontSize: 14,
                                                 fontWeight: .w600,
                                                 letterSpacing: -0.5,
                                                 color: defaultTertiaryColor(
@@ -453,7 +453,6 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                               },
                             ),
                           ),
-                          const SizedBox(width: 8),
                           ChartTypeToggle(
                             selected: _chartType,
                             onChanged: _setChartType,
@@ -614,17 +613,11 @@ class const _RangeChips({
   }
 }
 
-class _RangeChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _RangeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
+class const _RangeChip({
+  required final String label,
+  required final bool selected,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = appAccentColor(context);
@@ -667,7 +660,8 @@ class _RangeChip extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    letterSpacing: -0.15,
+                    fontWeight: selected ? .w700 : .w500,
                     color: selected
                         ? defaultTitleColor(context)
                         : defaultSecondaryColor(context),

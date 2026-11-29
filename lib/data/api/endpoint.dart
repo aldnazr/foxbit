@@ -36,4 +36,34 @@ class Endpoint {
 
   static String search(String query) =>
       '/search?query=${Uri.encodeQueryComponent(query)}';
+
+  static String rwaList({String? assetType}) {
+    final suffix = assetType == null ? '' : '?asset_type=$assetType';
+    return '/rwas/list$suffix';
+  }
+
+  static String rwaMarkets({
+    String? assetType,
+    int page = 1,
+    int perPage = 50,
+  }) {
+    final params = <String>['page=$page', 'per_page=$perPage'];
+    if (assetType != null) params.add('asset_type=$assetType');
+    params.add('sparkline=true');
+    params.add('price_change_percentage=24h');
+    return '/rwas/markets?${params.join('&')}';
+  }
+
+  static String rwaDetails(String id) {
+    return '/rwas/$id?sparkline=true&tokens=true'
+        '&tokenized_market_data=true&perps_market_data=true';
+  }
+
+  static String rwaIssuers() {
+    return '/rwas/issuers/list';
+  }
+
+  static String rwaIssuerDetails(String id) {
+    return '/rwas/issuers/$id';
+  }
 }

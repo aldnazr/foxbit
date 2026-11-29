@@ -1,30 +1,38 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:foxbit/core/utils/util.dart';
+import 'package:material_ui/material_ui.dart';
 
-class PriceChangeIcon extends StatelessWidget {
-  final bool isPositive;
-  final String? label;
-  const PriceChangeIcon(this.isPositive, {super.key, this.label});
-
+class const PriceChangeIcon(
+  final bool isPositive, {
+  super.key,
+  final String? label,
+  final double? fontSize,
+  final double? letterSpacing,
+  final FontWeight? fontWeight,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isPositive ? positiveColor(context) : negativeColor(context);
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
+      spacing: 1,
       children: [
-        Icon(
-          isPositive ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-          color: color,
-          size: 24,
+        SvgPicture.asset(
+          isPositive
+              ? 'assets/icons/trend_up.svg'
+              : 'assets/icons/trend_down.svg',
+          width: 14,
+          height: 14,
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
         ),
         if (label != null)
           Text(
             label!,
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontSize: fontSize ?? 13,
+              fontWeight: fontWeight ?? .w600,
               color: color,
-              letterSpacing: -0.5,
+              letterSpacing: letterSpacing ?? -0.3,
             ),
           ),
       ],

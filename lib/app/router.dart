@@ -7,6 +7,8 @@ import 'package:foxbit/features/home/presentation/home_shell.dart';
 import 'package:foxbit/features/insight/presentation/insight_page.dart';
 import 'package:foxbit/features/market/presentation/market_page.dart';
 import 'package:foxbit/features/portofolio/presentation/portofolio_page.dart';
+import 'package:foxbit/features/rwa/presentation/rwa_detail_page.dart';
+import 'package:foxbit/features/rwa/presentation/rwa_issuer_detail_page.dart';
 import 'package:foxbit/features/search/presentation/search_page.dart';
 import 'package:foxbit/features/settings/presentation/setting_page.dart';
 import 'package:foxbit/features/wallet/presentation/wallet_detail_page.dart';
@@ -72,6 +74,20 @@ GoRouter router(Ref ref) {
             child: CoinDetailPage(id: id, args: args),
           );
         },
+      ),
+      GoRoute(
+        path: '/rwa/issuers/:id',
+        pageBuilder: (context, state) => _fadeSlidePage(
+          key: state.pageKey,
+          child: RwaIssuerDetailPage(id: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/rwa/:id',
+        pageBuilder: (context, state) => _fadeSlidePage(
+          key: state.pageKey,
+          child: RwaDetailPage(id: state.pathParameters['id'] ?? ''),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
