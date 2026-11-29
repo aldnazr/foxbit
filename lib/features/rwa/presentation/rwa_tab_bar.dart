@@ -10,6 +10,7 @@ import 'package:foxbit/features/rwa/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 import 'package:foxbit/shared/widgets/coin_price_column.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
+import 'package:foxbit/shared/widgets/segmented_control.dart';
 
 const _maxSearchResults = 50;
 
@@ -53,9 +54,14 @@ class _RwaTabBarState extends ConsumerState<RwaTabBar> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: _ViewSwitch(
+              child: SegmentedControl<RwaView>(
+                values: RwaView.values,
                 selected: filter.view,
                 onChanged: notifier.setView,
+                labelOf: (view) => switch (view) {
+                  RwaView.assets => 'Aset',
+                  RwaView.issuers => 'Penerbit',
+                },
               ),
             ),
           ),
@@ -115,103 +121,6 @@ class _RwaTabBarState extends ConsumerState<RwaTabBar> {
             onTap: () => notifier.setAssetType(type),
           );
         },
-      ),
-    );
-  }
-}
-
-class _ViewSwitch extends StatelessWidget {
-  final RwaView selected;
-  final ValueChanged<RwaView> onChanged;
-
-  const _ViewSwitch({required this.selected, required this.onChanged});
-
-  static const _labels = {RwaView.assets: 'Aset', RwaView.issuers: 'Penerbit'};
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.outline.withAlpha(36),
-        borderRadius: BorderRadius.circular(AppDesign.r10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final view in RwaView.values)
-            _ViewButton(
-              label: _labels[view]!,
-              selected: view == selected,
-              onTap: () => onChanged(view),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ViewButton extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ViewButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = appAccentColor(context);
-    final radius = BorderRadius.circular(8);
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 150);
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          splashColor: accent.withValues(alpha: 0.14),
-          highlightColor: Colors.transparent,
-          child: SizedBox(
-            height: 44,
-            child: Center(
-              child: AnimatedContainer(
-                duration: duration,
-                height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? accent.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  borderRadius: radius,
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected
-                        ? defaultTitleColor(context)
-                        : defaultSecondaryColor(context),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
