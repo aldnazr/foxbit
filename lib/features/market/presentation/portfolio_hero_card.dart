@@ -1,10 +1,13 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
+import 'package:foxbit/features/settings/application/balance_visibility_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
+import 'package:foxbit/shared/widgets/press_dim.dart';
 import 'package:foxbit/shared/widgets/price_change_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -13,6 +16,7 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currency = ref.watch(currencyControllerProvider);
+    final hideBalance = ref.watch(balanceVisibilityControllerProvider);
     final summaryAsync = ref.watch(portfolioSummaryProvider(currency));
     final summary = summaryAsync.value;
 
@@ -42,6 +46,8 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4,
                     children: [
                       Text(
                         'TOTAL PORTFOLIO',
@@ -52,23 +58,37 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                           color: defaultTertiaryColor(context),
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.visibility_outlined,
-                        size: 14,
-                        color: defaultTertiaryColor(context),
+                      SvgPicture.asset(
+                        hideBalance
+                            ? 'assets/icons/visibility_off.svg'
+                            : 'assets/icons/visibility_on.svg',
+                        width: 16,
+                        height: 16,
+                        colorFilter: ColorFilter.mode(
+                          defaultTertiaryColor(context),
+                          BlendMode.srcIn,
+                        ),
+                        excludeFromSemantics: true,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    Formatter.formatCurrency(value, currency: currency),
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
-                      color: defaultTitleColor(context),
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  PressDim(
+                    onTap: () => ref
+                        .read(balanceVisibilityControllerProvider.notifier)
+                        .toggle(),
+                    borderRadius: BorderRadius.circular(AppDesign.r8),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      hideBalance
+                          ? '••••••••'
+                          : Formatter.formatCurrency(value, currency: currency),
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: .w800,
+                        letterSpacing: -1,
+                        color: defaultTitleColor(context),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                   if (change != null) ...[

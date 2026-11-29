@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/features/market/application/market_controller.dart';
+import 'package:foxbit/features/portofolio/data/portofolio_repository.dart';
 import 'package:foxbit/features/wallet/domain/wallet_models.dart';
 import 'package:foxbit/features/wallet/domain/watched_wallet.dart';
 import 'package:foxbit/features/wallet/presentation/providers/wallet_providers.dart';
@@ -25,41 +25,30 @@ class PortfolioSummary {
 
 @Riverpod(keepAlive: true)
 class PortofolioController extends _$PortofolioController {
-  static const String portofolioBox = "portofolioBox";
-  static const String boxKey = "portofolioData";
+  final _repository = PortofolioRepository();
 
   @override
-  Future<List<PortofolioModel>> build() async {
-    final box = await Hive.openBox(portofolioBox);
-    final stored = box.get(boxKey, defaultValue: []);
-    if (stored is List) {
-      return stored
-          .map((e) => PortofolioModel.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
-    }
-    return [];
+  Future<List<PortofolioModel>> build() {
+    return _repository.load();
   }
 
   Future<void> toggleFavorite(PortofolioModel portofolio) async {
-    final box = Hive.box(portofolioBox);
-    final currentList = state.value ?? [];
-    final exists = currentList.any((e) => e.id == portofolio.id);
+    final current = state.value ?? await _repository.load();
+    final updated = _toggle(current, portofolio);
 
-    final stored = (box.get(boxKey, defaultValue: []) as List).toList();
-
-    if (exists) {
-      stored.removeWhere((e) => e["id"] == portofolio.id);
-    } else {
-      stored.add(portofolio.toJson());
-    }
-
-    await box.put(boxKey, stored);
-
-    final updated = stored
-        .map((e) => PortofolioModel.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-
+    await _repository.save(updated);
     state = AsyncData(updated);
+  }
+
+  List<PortofolioModel> _toggle(
+    List<PortofolioModel> current,
+    PortofolioModel portofolio,
+  ) {
+    final exists = current.any((item) => item.id == portofolio.id);
+    if (exists) {
+      return current.where((item) => item.id != portofolio.id).toList();
+    }
+    return [...current, portofolio];
   }
 }
 
