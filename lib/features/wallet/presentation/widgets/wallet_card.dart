@@ -10,10 +10,8 @@ import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/features/wallet/domain/watched_wallet.dart';
 import 'package:foxbit/features/wallet/presentation/providers/wallet_providers.dart';
 
-class WalletCard extends ConsumerWidget {
-  final WatchedWallet wallet;
-  const WalletCard({super.key, required this.wallet});
-
+class const WalletCard({super.key, required final WatchedWallet wallet})
+    extends ConsumerWidget {
   String _shortAddress(String addr) {
     if (addr.length <= 12) return addr;
     return '${addr.substring(0, 6)}…${addr.substring(addr.length - 4)}';

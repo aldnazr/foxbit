@@ -132,18 +132,17 @@ class const WalletPage({super.key}) extends ConsumerWidget {
                               .remove(wallet.id),
                           background: Container(
                             decoration: BoxDecoration(
-                              color: negativeColor(context)
-                                  .withValues(alpha: 0.9),
+                              color: Colors.redAccent,
                               borderRadius: BorderRadius.circular(
                                 AppDesign.r24,
                               ),
                             ),
                             alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 24),
+                            padding: const EdgeInsets.only(right: 28),
                             child: const Icon(
                               Icons.delete_outline,
                               color: Colors.white,
-                              size: 22,
+                              size: 28,
                             ),
                           ),
                           child: WalletCard(wallet: wallet),

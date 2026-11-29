@@ -9,6 +9,7 @@ class const PriceChangeIcon(
   final double? fontSize,
   final double? letterSpacing,
   final FontWeight? fontWeight,
+  final double iconSIze = 14,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -21,8 +22,8 @@ class const PriceChangeIcon(
           isPositive
               ? 'assets/icons/trend_up.svg'
               : 'assets/icons/trend_down.svg',
-          width: 14,
-          height: 14,
+          width: iconSIze,
+          height: iconSIze,
           colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
         ),
         if (label != null)

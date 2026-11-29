@@ -52,9 +52,9 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                       Text(
                         'TOTAL PORTFOLIO',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: 1,
+                          letterSpacing: 0.5,
                           color: defaultTertiaryColor(context),
                         ),
                       ),
@@ -96,6 +96,8 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                     PriceChangeIcon(
                       change > 0,
                       label: Formatter.formatPercent(change),
+                      fontSize: 14,
+                      iconSIze: 15,
                     ),
                   ],
                 ],
