@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:foxbit/core/network/dio_providers.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
@@ -10,52 +11,26 @@ import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 
+part 'rwa_providers.freezed.dart';
 part 'rwa_providers.g.dart';
 
 enum RwaView { assets, issuers }
 
-class RwaFilterState {
-  final RwaView view;
-  final String? assetType;
-  final String query;
+class const RwaFilterState({
+  final RwaView view = RwaView.assets,
+  final String? assetType,
+  final String query = '',
+});
 
-  const RwaFilterState({
-    this.view = RwaView.assets,
-    this.assetType,
-    this.query = '',
-  });
-}
-
-class RwaMarketsState {
-  final List<RwaMarket> items;
-  final int page;
-  final bool hasMore;
-  final bool isLoadingMore;
-  final bool loadMoreFailed;
-
-  const RwaMarketsState({
-    required this.items,
-    required this.page,
-    required this.hasMore,
-    this.isLoadingMore = false,
-    this.loadMoreFailed = false,
-  });
-
-  RwaMarketsState copyWith({
-    List<RwaMarket>? items,
-    int? page,
-    bool? hasMore,
-    bool? isLoadingMore,
-    bool? loadMoreFailed,
-  }) {
-    return RwaMarketsState(
-      items: items ?? this.items,
-      page: page ?? this.page,
-      hasMore: hasMore ?? this.hasMore,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
-    );
-  }
+@freezed
+abstract class RwaMarketsState with _$RwaMarketsState {
+  const factory RwaMarketsState({
+    required List<RwaMarket> items,
+    required int page,
+    required bool hasMore,
+    @Default(false) bool isLoadingMore,
+    @Default(false) bool loadMoreFailed,
+  }) = _RwaMarketsState;
 }
 
 /// Menahan provider auto-dispose selama [ttl], tapi hasil error tidak
