@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foxbit/features/rwa/application/rwa_providers.dart';
+import 'package:foxbit/features/rwa/presentation/rwa_tab_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:foxbit/features/market/application/market_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,12 +24,14 @@ class _MarketTabState extends ConsumerState<MarketPage> {
   int _index = 0;
 
   Future<void> _onRefresh() async {
-    final currency = ref.read(currencyControllerProvider);
     if (_index == 0) {
+      final currency = ref.read(currencyControllerProvider);
       await ref.read(marketControllerProvider(currency).notifier).refresh();
-    } else {
+    } else if (_index == 1) {
       ref.invalidate(fiatPricesProvider);
       await ref.read(topCoinsControllerProvider.notifier).refresh();
+    } else {
+      await refreshRwa(ref);
     }
   }
 
@@ -72,10 +76,11 @@ class _MarketTabState extends ConsumerState<MarketPage> {
                   isLoading: isLoadingPills,
                 ),
               ),
-              if (_index == 0)
-                const CryptoTabBar()
-              else
-                const TrendingCoinTabBar(),
+              switch (_index) {
+                0 => const CryptoTabBar(),
+                1 => const TrendingCoinTabBar(),
+                _ => const RwaTabBar(),
+              },
             ],
           ),
         ),
