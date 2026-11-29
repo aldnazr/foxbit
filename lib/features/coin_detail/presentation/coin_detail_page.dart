@@ -490,90 +490,23 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                     const SizedBox(height: 16),
                   ] else
                     const SizedBox(height: 16),
-                  Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: .circular(AppDesign.r10),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10.0,
-                        horizontal: 8.0,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: detail.marketData.changes.entries.map((e) {
-                          return Expanded(
-                            child: Column(
-                              children: [
-                                Text(
-                                  e.key,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(
-                                  width: double.infinity,
-                                  height: 16,
-                                  child: Divider(thickness: 0.8),
-                                ),
-                                e.value == null
-                                    ? const NullText()
-                                    : Text(
-                                        Formatter.formatPercent(e.value!),
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: e.value! >= 0
-                                              ? positive
-                                              : negative,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
+                  _MarketChangesCard(
+                    changes: detail.marketData.changes,
+                    positive: positive,
+                    negative: negative,
                   ),
                   const SizedBox(height: 16.0),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedTextField(
-                          controller: _textCoinController,
-                          prefixIcon: Padding(
-                            padding: const EdgeInsets.all(12.0),
-                            child: CircleAvatar(
-                              radius: 1,
-                              foregroundImage: NetworkImage(detail.image.small),
-                              foregroundColor: Colors.transparent,
-                            ),
-                          ),
-                          onChanged: (value) {
-                            _currencyConverter(value, detail, currency);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedTextField(
-                          controller: _textCurrencyController,
-                          prefixIcon: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                currency.label,
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                            ],
-                          ),
-                          onChanged: (value) {
-                            _cryptoConverter(value, detail, currency);
-                          },
-                        ),
-                      ),
-                    ],
+                  _ConverterFields(
+                    coinController: _textCoinController,
+                    currencyController: _textCurrencyController,
+                    imageUrl: detail.image.small,
+                    currencyLabel: currency.label,
+                    onCoinChanged: (value) {
+                      _currencyConverter(value, detail, currency);
+                    },
+                    onCurrencyChanged: (value) {
+                      _cryptoConverter(value, detail, currency);
+                    },
                   ),
                 ],
               ),
@@ -586,6 +519,125 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
 }
 
 String _rangeChangeLabel(String range) => range == '1D' ? '24H' : range;
+
+class const _MarketChangesCard({
+  required final Map<String, double?> changes,
+  required final Color positive,
+  required final Color negative,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: .circular(AppDesign.r10)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final entry in changes.entries)
+              Expanded(
+                child: _MarketChangeCell(
+                  label: entry.key.toUpperCase(),
+                  change: entry.value,
+                  positive: positive,
+                  negative: negative,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _MarketChangeCell({
+  required final String label,
+  required final double? change,
+  required final Color positive,
+  required final Color negative,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final value = change;
+    return Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: .w600,
+            letterSpacing: -0.1,
+          ),
+        ),
+        const SizedBox(
+          width: double.infinity,
+          height: 16,
+          child: Divider(thickness: 0.8),
+        ),
+        value == null
+            ? const NullText()
+            : Text(
+                Formatter.formatPercent(value),
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  letterSpacing: -0.1,
+                  color: value >= 0 ? positive : negative,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+      ],
+    );
+  }
+}
+
+class const _ConverterFields({
+  required final TextEditingController coinController,
+  required final TextEditingController currencyController,
+  required final String imageUrl,
+  required final String currencyLabel,
+  required final ValueChanged<String> onCoinChanged,
+  required final ValueChanged<String> onCurrencyChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedTextField(
+            controller: coinController,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: CircleAvatar(
+                radius: 1,
+                foregroundImage: NetworkImage(imageUrl),
+                foregroundColor: Colors.transparent,
+              ),
+            ),
+            onChanged: onCoinChanged,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: OutlinedTextField(
+            controller: currencyController,
+            prefixIcon: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  currencyLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            onChanged: onCurrencyChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class const _RangeChips({
   required final List<String> ranges,
