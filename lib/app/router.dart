@@ -89,6 +89,12 @@ GoRouter router(Ref ref) {
           child: RwaDetailPage(id: state.pathParameters['id'] ?? ''),
         ),
       ),
+      GoRoute(
+        path: '/wallet/:id',
+        name: 'walletDetail',
+        builder: (context, state) =>
+            WalletDetailPage(walletId: state.pathParameters['id']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return HomeShell(navigationShell: navigationShell);
@@ -134,14 +140,6 @@ GoRouter router(Ref ref) {
                 path: '/wallet',
                 name: 'wallet',
                 builder: (context, state) => const WalletPage(),
-                routes: [
-                  GoRoute(
-                    path: ':id',
-                    name: 'walletDetail',
-                    builder: (context, state) =>
-                        WalletDetailPage(walletId: state.pathParameters['id']!),
-                  ),
-                ],
               ),
             ],
           ),
