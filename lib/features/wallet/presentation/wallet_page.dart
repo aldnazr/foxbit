@@ -108,7 +108,7 @@ class const WalletPage({super.key}) extends ConsumerWidget {
                               ),
                             ),
                             alignment: .centerRight,
-                            padding: const EdgeInsets.only(right: 28),
+                            padding: const .only(right: 28),
                             child: const Icon(
                               Icons.delete_outline,
                               color: Colors.white,

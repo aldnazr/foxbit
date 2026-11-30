@@ -359,7 +359,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Row(
                         crossAxisAlignment: .center,
-                        spacing: 12,
+                        spacing: 24,
                         children: [
                           Expanded(
                             child: ListenableBuilder(
@@ -381,6 +381,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
 
                                 return Column(
                                   crossAxisAlignment: .start,
+                                  spacing: 4,
                                   children: [
                                     if (price != null)
                                       LivePriceText(
@@ -392,7 +393,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                           fontFamily: 'SFPro',
                                           fontSize: 32.0,
                                           fontWeight: .w800,
-                                          letterSpacing: -1.5,
+                                          letterSpacing: -1.8,
                                           fontFeatures: [
                                             FontFeature.tabularFigures(),
                                           ],
@@ -407,7 +408,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                               : intraday,
                                         ),
                                         style: TextStyle(
-                                          fontWeight: FontWeight.w500,
+                                          fontWeight: .w500,
                                           letterSpacing: -0.5,
                                           color: defaultSecondaryColor(context),
                                           fontFeatures: const [
@@ -424,7 +425,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                             : AppDesign.base,
                                         opacity: state.isRangeLoading ? 0.4 : 1,
                                         child: Row(
-                                          spacing: 6,
+                                          spacing: 4,
                                           children: [
                                             PriceChangeIcon(
                                               change > 0,
@@ -432,13 +433,15 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
                                                 change,
                                               ),
                                               fontSize: 14,
+                                              fontWeight: .w600,
+                                              letterSpacing: -0.2,
                                             ),
                                             Text(
                                               '(${_rangeChangeLabel(range)})',
                                               style: TextStyle(
                                                 fontSize: 14,
-                                                fontWeight: .w600,
-                                                letterSpacing: -0.5,
+                                                fontWeight: .w500,
+                                                letterSpacing: -0.2,
                                                 color: defaultTertiaryColor(
                                                   context,
                                                 ),

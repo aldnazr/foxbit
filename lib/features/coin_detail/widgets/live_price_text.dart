@@ -4,24 +4,17 @@ import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
+import 'package:foxbit/shared/widgets/shrink_to_fit_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LivePriceText extends StatefulWidget {
-  final num price;
-  final num? livePrice;
-  final bool isLive;
-  final DisplayCurrency currency;
-  final TextStyle style;
-
-  const LivePriceText({
-    super.key,
-    required this.price,
-    required this.livePrice,
-    required this.isLive,
-    required this.currency,
-    required this.style,
-  });
-
+class const LivePriceText({
+  super.key,
+  required final num price,
+  required final num? livePrice,
+  required final bool isLive,
+  required final DisplayCurrency currency,
+  required final TextStyle style,
+}) extends StatefulWidget {
   @override
   State<LivePriceText> createState() => _LivePriceTextState();
 }
@@ -95,9 +88,9 @@ class _LivePriceTextState extends State<LivePriceText> {
         color: _flashColor ?? defaultTitleColor(context),
       ),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      child: Text(
-        Formatter.formatCurrency(widget.price, currency: widget.currency),
+      child: ShrinkToFitText(
+        text: Formatter.formatCurrency(widget.price, currency: widget.currency),
+        style: widget.style,
       ),
     );
   }

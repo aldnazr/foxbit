@@ -86,7 +86,8 @@ class WalletDetailPage extends ConsumerWidget {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
+          padding: const .all(20),
+
           children: [
             Card(
               child: Padding(
