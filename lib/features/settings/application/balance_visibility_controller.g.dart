@@ -43,7 +43,7 @@ final class BalanceVisibilityControllerProvider
 }
 
 String _$balanceVisibilityControllerHash() =>
-    r'30b4cee76aeebfa6d1f48ebe6ab4042c2615f2de';
+    r'2709bcd4583cec7e45c72239567e56c32e17248e';
 
 abstract class _$BalanceVisibilityController extends $Notifier<bool> {
   bool build();

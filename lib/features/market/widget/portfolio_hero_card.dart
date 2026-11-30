@@ -9,6 +9,7 @@ import 'package:foxbit/features/settings/application/balance_visibility_controll
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/widgets/press_dim.dart';
 import 'package:foxbit/shared/widgets/price_change_icon.dart';
+import 'package:foxbit/shared/widgets/shrink_to_fit_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -39,9 +40,10 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
           border: Border.all(color: hairline),
         ),
         child: Row(
+          spacing: 16,
           children: [
             Expanded(
-              flex: 5,
+              flex: 6,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -78,11 +80,12 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                         .toggle(),
                     borderRadius: BorderRadius.circular(AppDesign.r8),
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      hideBalance
+                    child: ShrinkToFitText(
+                      text: hideBalance
                           ? '••••••••'
                           : Formatter.formatCurrency(value, currency: currency),
                       style: TextStyle(
+                        fontFamily: 'SFPro',
                         fontSize: 30,
                         fontWeight: .w800,
                         letterSpacing: -1,
@@ -103,7 +106,8 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                 ],
               ),
             ),
-            if (series.length > 1)
+
+            if (series.isNotEmpty)
               Expanded(
                 flex: 4,
                 child: _AggregatedSparkline(series: series, accent: accent),

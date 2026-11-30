@@ -95,7 +95,7 @@ class const WalletPage({super.key}) extends ConsumerWidget {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Dismissible(
                           key: ValueKey(wallet.id),
-                          direction: DismissDirection.endToStart,
+                          direction: .endToStart,
                           confirmDismiss: (_) => confirmDeleteWallet(context),
                           onDismissed: (_) => ref
                               .read(walletsControllerProvider.notifier)
@@ -107,8 +107,8 @@ class const WalletPage({super.key}) extends ConsumerWidget {
                                 AppDesign.r24,
                               ),
                             ),
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 28),
+                            alignment: .centerRight,
+                            padding: const .only(right: 28),
                             child: const Icon(
                               Icons.delete_outline,
                               color: Colors.white,

@@ -24,7 +24,7 @@ class const CoinPriceColumn({
                 style: TextStyle(
                   fontSize: 14.0,
                   fontWeight: .w700,
-                  letterSpacing: -1.1,
+                  letterSpacing: -0.8,
                   color: defaultTitleColor(context),
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
