@@ -12,13 +12,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'coin_detail_controller.g.dart';
 
-const _rangeDays = <String, Object>{
+const _rangeDays = {
   '1D': 1,
   '7D': 7,
   '14D': 14,
   '1M': 30,
+  '3M': 90,
+  '6M': 180,
   '1Y': 365,
-  'All': 'max',
 };
 
 @riverpod

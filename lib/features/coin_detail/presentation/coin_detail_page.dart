@@ -44,7 +44,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
   ChartType _chartType = ChartType.line;
   DisplayCurrency? _converterCurrency;
 
-  static const _ranges = ['1D', '7D', '14D', '1M', '1Y', 'All'];
+  static const _ranges = ['1D', '7D', '14D', '1M', '3M', '6M', '1Y'];
 
   @override
   void dispose() {
@@ -649,19 +649,21 @@ class const _RangeChips({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Row(
-        children: [
-          for (var i = 0; i < ranges.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
-            _RangeChip(
-              label: ranges[i],
-              selected: selected == ranges[i],
-              onTap: () => onSelected(ranges[i]),
-            ),
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: .horizontal,
+        child: Row(
+          spacing: 10,
+          children: [
+            for (final range in ranges)
+              _RangeChip(
+                label: range,
+                selected: selected == range,
+                onTap: () => onSelected(range),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }
