@@ -19,6 +19,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Baca versi dari pubspec.yaml
+        id: version
+        run: |
+          NAME=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | tr -d '\r' | cut -d+ -f1)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$NAME" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -34,9 +45,8 @@ jobs:
 
       - run: flutter pub get
 
-      # Pull request: build saja
       - name: Build APK
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || steps.version.outputs.exists == 'false'
         run: flutter build apk --release --dart-define=COINGECKO_DEMO_KEY=$COINGECKO_DEMO_KEY --dart-define=ETHERSCAN_API_KEY=$ETHERSCAN_API_KEY
 
       - uses: actions/upload-artifact@v5
@@ -45,17 +55,21 @@ jobs:
           name: app-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
-      # Push ke main: semantic-release (bump versi, build APK, GitHub Release)
-      - uses: actions/setup-node@v5
-        if: github.event_name == 'push'
+      - name: Generate release notes
+        if: github.event_name == 'push' && steps.version.outputs.exists == 'false'
+        uses: orhun/git-cliff-action@v4
         with:
-          node-version: 22
-
-      - name: Semantic release
-        if: github.event_name == 'push'
-        run: |
-          npm i -g semantic-release conventional-changelog-conventionalcommits@8 \
-            @semantic-release/changelog @semantic-release/git @semantic-release/exec
-          semantic-release
+          config: cliff.toml
+          args: --unreleased --tag v${{ steps.version.outputs.name }} --strip header
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTPUT: RELEASE_NOTES.md
+
+      - name: Publish release
+        if: github.event_name == 'push' && steps.version.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: Release v${{ steps.version.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          body_path: RELEASE_NOTES.md
+          files: build/app/outputs/flutter-apk/app-release.apk
