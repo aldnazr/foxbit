@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 class AppDesign {
   // ---- Dark (near-OLED + glass) ----
@@ -89,6 +90,20 @@ class AppDesign {
   static Color warning(Brightness b) =>
       b == Brightness.dark ? dWarning : lWarning;
 
+  static SystemUiOverlayStyle overlayStyle(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: bg(brightness),
+      systemNavigationBarIconBrightness: isDark
+          ? Brightness.light
+          : Brightness.dark,
+      systemStatusBarContrastEnforced: false,
+    );
+  }
+
   static ThemeData theme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final scheme = ColorScheme(
@@ -152,6 +167,7 @@ class AppDesign {
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: overlayStyle(brightness),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
