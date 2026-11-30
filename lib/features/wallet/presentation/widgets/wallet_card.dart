@@ -58,7 +58,8 @@ class const WalletCard({super.key, required final WatchedWallet wallet})
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: .w700,
+              letterSpacing: -0.1,
               color: defaultTitleColor(context),
             ),
           ),
@@ -153,7 +154,8 @@ class const WalletCard({super.key, required final WatchedWallet wallet})
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: .w700,
+                letterSpacing: -0.4,
                 fontFeatures: const [FontFeature.tabularFigures()],
                 color: defaultTitleColor(context),
               ),
