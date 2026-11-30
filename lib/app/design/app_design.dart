@@ -299,6 +299,15 @@ class AppDesign {
           color: textSecondary(brightness),
         ),
       ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: surface(brightness),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(r16),
+          side: BorderSide(color: hairline(brightness)),
+        ),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface(brightness),
         modalBackgroundColor: surface(brightness),

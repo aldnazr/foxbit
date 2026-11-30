@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foxbit/app/design/app_design.dart';
@@ -7,6 +6,7 @@ import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:foxbit/features/wallet/presentation/widgets/add_wallet_sheet.dart';
 import 'package:foxbit/features/wallet/presentation/widgets/wallet_card.dart';
+import 'package:foxbit/features/wallet/presentation/widgets/wallet_delete_dialog.dart';
 import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
 
@@ -96,54 +96,23 @@ class const WalletPage({super.key}) extends ConsumerWidget {
                         child: Dismissible(
                           key: ValueKey(wallet.id),
                           direction: DismissDirection.endToStart,
-                          confirmDismiss: (_) async {
-                            return await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('Hapus alamat?'),
-                                content: const Text(
-                                  'Alamat akan dihapus dari daftar.',
-                                ),
-                                actionsPadding: .only(
-                                  top: 8,
-                                  bottom: 20,
-                                  right: 20,
-                                  left: 20,
-                                ),
-                                actions: [
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: OutlinedButton(
-                                      onPressed: () => ctx.pop(false),
-                                      child: const Text('Batal'),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  FilledButton(
-                                    onPressed: () => ctx.pop(true),
-                                    child: const Text('Hapus'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                          confirmDismiss: (_) => confirmDeleteWallet(context),
                           onDismissed: (_) => ref
                               .read(walletsControllerProvider.notifier)
                               .remove(wallet.id),
                           background: Container(
                             decoration: BoxDecoration(
-                              color: negativeColor(context)
-                                  .withValues(alpha: 0.9),
+                              color: Colors.redAccent,
                               borderRadius: BorderRadius.circular(
                                 AppDesign.r24,
                               ),
                             ),
                             alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 24),
+                            padding: const EdgeInsets.only(right: 28),
                             child: const Icon(
                               Icons.delete_outline,
                               color: Colors.white,
-                              size: 22,
+                              size: 28,
                             ),
                           ),
                           child: WalletCard(wallet: wallet),

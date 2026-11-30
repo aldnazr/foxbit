@@ -33,7 +33,7 @@ final class WalletsControllerProvider
   WalletsController create() => WalletsController();
 }
 
-String _$walletsControllerHash() => r'2dbf56ed83060c90d559e9d1ef9b358f606f3c8f';
+String _$walletsControllerHash() => r'76f9be6c7083255dcb4696609ff89fad1505a8ee';
 
 abstract class _$WalletsController extends $AsyncNotifier<List<WatchedWallet>> {
   FutureOr<List<WatchedWallet>> build();
@@ -192,7 +192,7 @@ final class WalletBalanceProvider
   }
 }
 
-String _$walletBalanceHash() => r'0038b03d5caff0ac942be286ec420296136a8fa5';
+String _$walletBalanceHash() => r'990cabdb967e94931471afc51ecc612b74f19080';
 
 final class WalletBalanceFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<WalletBalance>, String> {
@@ -267,7 +267,7 @@ final class WalletTxsProvider
   }
 }
 
-String _$walletTxsHash() => r'2efb1a99515bec49f0bd370e8fd9cf682ad3d0e6';
+String _$walletTxsHash() => r'650d0d80c2696ada8f56c9e7eb2aab9b04c18d23';
 
 final class WalletTxsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<WalletTx>>, String> {

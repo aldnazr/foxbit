@@ -11,6 +11,7 @@ import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/features/wallet/domain/watched_wallet.dart';
 import 'package:foxbit/features/wallet/domain/wallet_models.dart';
 import 'package:foxbit/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:foxbit/features/wallet/presentation/widgets/rename_wallet_sheet.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
 
 class WalletDetailPage extends ConsumerWidget {
@@ -60,6 +61,22 @@ class WalletDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: DefaultAppbar(
         title: wallet.label.isEmpty ? wallet.chain.label : wallet.label,
+        actions: [
+          IconButton(
+            tooltip: 'Ubah nama wallet',
+            iconSize: 20,
+            onPressed: () async {
+              final renamed = await showRenameWalletSheet(context, wallet);
+              if (!context.mounted) return;
+              if (renamed == true) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Nama wallet diperbarui.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
