@@ -54,7 +54,7 @@ jobs:
       - name: Semantic release
         if: github.event_name == 'push'
         run: |
-          npm i -g semantic-release conventional-changelog-conventionalcommits \
+          npm i -g semantic-release conventional-changelog-conventionalcommits@8 \
             @semantic-release/changelog @semantic-release/git @semantic-release/exec
           semantic-release
         env:
