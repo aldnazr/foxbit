@@ -6,7 +6,7 @@ import 'package:foxbit/features/market/application/market_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/util.dart';
-import 'package:foxbit/features/market/widget/portfolio_hero_card.dart';
+import 'package:foxbit/features/market/presentation/widget/portfolio_hero_card.dart';
 import 'package:foxbit/features/market/presentation/crypto_tab_bar.dart';
 import 'package:foxbit/features/market/presentation/trending_coin_tab_bar.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';

@@ -9,7 +9,7 @@ import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
-import 'package:foxbit/features/portofolio/widgets/empty_portofolio.dart';
+import 'package:foxbit/features/portofolio/presentation/widgets/empty_portofolio.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
 import 'package:foxbit/shared/models/market_model.dart';
