@@ -16,11 +16,9 @@ class BiometricResult {
   bool get isUnavailable => status == .unavailable;
 }
 
-class BiometricService {
-  BiometricService({LocalAuthentication? authentication})
-    : _authentication = authentication ?? LocalAuthentication();
-
-  final LocalAuthentication _authentication;
+class BiometricService({LocalAuthentication? authentication}) {
+  final LocalAuthentication _authentication =
+      authentication ?? LocalAuthentication();
 
   Future<BiometricAvailability> checkAvailability() async {
     try {
