@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/util.dart';
-import 'package:foxbit/features/coin_detail/widgets/chart_formatters.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart_formatters.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double chartTopPadding = 12;

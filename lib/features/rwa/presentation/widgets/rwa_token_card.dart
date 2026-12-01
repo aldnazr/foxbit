@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/rwa/domain/rwa_fx.dart';
-import 'package:foxbit/features/rwa/widgets/rwa_widgets.dart';
+import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 

@@ -9,7 +9,7 @@ import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
-import 'package:foxbit/features/portofolio/widgets/empty_portofolio.dart';
+import 'package:foxbit/features/portofolio/presentation/widgets/empty_portofolio.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
 import 'package:foxbit/shared/models/market_model.dart';
@@ -421,6 +421,7 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
               mainAxisSize: .min,
               mainAxisAlignment: .center,
               crossAxisAlignment: .start,
+              spacing: 1.8,
               children: [
                 Text(
                   data.name,
@@ -428,7 +429,7 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
                   overflow: .ellipsis,
                   style: TextStyle(
                     fontSize: 14,
-                    height: 1.15,
+                    height: 1.2,
                     fontWeight: .w600,
                     color: defaultTitleColor(context),
                   ),
@@ -438,8 +439,8 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
-                    height: 1.15,
+                    fontSize: 12,
+                    height: 1.2,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.4,
                     color: defaultSecondaryColor(context),
@@ -503,7 +504,7 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
                   softWrap: false,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: .w600,
+                    fontWeight: .w700,
                     letterSpacing: -0.6,
                     fontFeatures: const [.tabularFigures()],
                     color: defaultTitleColor(context),

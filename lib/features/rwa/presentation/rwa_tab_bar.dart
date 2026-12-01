@@ -6,7 +6,7 @@ import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/rwa/application/rwa_providers.dart';
 import 'package:foxbit/features/rwa/domain/rwa_fx.dart';
-import 'package:foxbit/features/rwa/widgets/rwa_widgets.dart';
+import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 import 'package:foxbit/shared/widgets/coin_price_column.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
