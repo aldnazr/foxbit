@@ -680,7 +680,7 @@ class const _RangeChips({
       child: SingleChildScrollView(
         scrollDirection: .horizontal,
         child: Row(
-          spacing: 10,
+          spacing: 8,
           children: [
             for (final range in ranges)
               _RangeChip(
@@ -716,7 +716,7 @@ class const _RangeChip({
       child: AnimatedContainer(
         duration: duration,
         curve: AppDesign.curve,
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 36),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: selected
