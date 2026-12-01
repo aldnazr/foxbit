@@ -1,4 +1,4 @@
-import 'package:foxbit/features/auth/data/biometric_service.dart';
+import 'package:foxbit/app/services/biometric_service.dart';
 import 'package:foxbit/features/settings/data/settings_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

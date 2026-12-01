@@ -9,11 +9,11 @@ class BiometricResult {
 
   final BiometricStatus status;
 
-  bool get isSuccess => status == BiometricStatus.success;
+  bool get isSuccess => status == .success;
 
-  bool get isFailure => status == BiometricStatus.failed;
+  bool get isFailure => status == .failed;
 
-  bool get isUnavailable => status == BiometricStatus.unavailable;
+  bool get isUnavailable => status == .unavailable;
 }
 
 class BiometricService {
@@ -53,20 +53,16 @@ class BiometricService {
         biometricOnly: true,
         persistAcrossBackgrounding: true,
       );
-      return BiometricResult(
-        authenticated ? BiometricStatus.success : BiometricStatus.failed,
-      );
+      return BiometricResult(authenticated ? .success : .failed);
     } on LocalAuthException catch (error) {
       return switch (error.code) {
         LocalAuthExceptionCode.userCanceled ||
         LocalAuthExceptionCode.timeout ||
-        LocalAuthExceptionCode.systemCanceled => const BiometricResult(
-          BiometricStatus.failed,
-        ),
-        _ => const BiometricResult(BiometricStatus.unavailable),
+        LocalAuthExceptionCode.systemCanceled => const BiometricResult(.failed),
+        _ => const BiometricResult(.unavailable),
       };
     } on Exception {
-      return const BiometricResult(BiometricStatus.unavailable);
+      return const BiometricResult(.unavailable);
     }
   }
 }
