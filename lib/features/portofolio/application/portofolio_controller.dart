@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
+import 'package:foxbit/data/api/coin_gecko_api.dart';
+import 'package:foxbit/data/api/endpoint.dart';
 import 'package:foxbit/features/market/application/market_controller.dart';
 import 'package:foxbit/features/portofolio/data/portofolio_repository.dart';
 import 'package:foxbit/features/wallet/domain/wallet_models.dart';
@@ -36,6 +38,20 @@ class PortofolioController extends _$PortofolioController {
     final current = state.value ?? await _repository.load();
     final updated = _toggle(current, portofolio);
 
+    await _repository.save(updated);
+    state = AsyncData(updated);
+  }
+
+  Future<void> reorder(int oldIndex, int newIndex) async {
+    final current = state.value ?? await _repository.load();
+    if (oldIndex < 0 || oldIndex >= current.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex < 0 || newIndex >= current.length || newIndex == oldIndex) {
+      return;
+    }
+    final updated = [...current];
+    final item = updated.removeAt(oldIndex);
+    updated.insert(newIndex, item);
     await _repository.save(updated);
     state = AsyncData(updated);
   }
@@ -162,3 +178,28 @@ bool isFavorite(Ref ref, String id) {
   );
   return portofolioList.any((e) => e.id == id);
 }
+
+final portofolioMarketsProvider =
+    FutureProvider.family<Map<String, MarketModel>, DisplayCurrency>((
+      ref,
+      currency,
+    ) async {
+      final ids = await ref.watch(
+        portofolioControllerProvider.selectAsync((list) {
+          final values = list.map((item) => item.id).toList()..sort();
+          return values.join(',');
+        }),
+      );
+      if (ids.isEmpty) return const <String, MarketModel>{};
+
+      final markets = await CoinGeckoApi().getMarkets(
+        Endpoint.markets(vsCurrency: currency.name, ids: ids),
+      );
+
+      final result = <String, MarketModel>{};
+      for (final market in markets) {
+        final id = market.id;
+        if (id != null) result[id] = market;
+      }
+      return result;
+    });

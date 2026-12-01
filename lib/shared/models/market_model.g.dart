@@ -12,6 +12,7 @@ _MarketModel _$MarketModelFromJson(Map<String, dynamic> json) => _MarketModel(
   name: json['name'] as String?,
   image: json['image'] as String?,
   currentPrice: json['current_price'] as num?,
+  marketCap: json['market_cap'] as num?,
   marketCapRank: json['market_cap_rank'] as num?,
   priceChangePercentage24h: json['price_change_percentage_24h'] as num?,
   sparklineIn7d: json['sparkline_in_7d'] == null
@@ -26,6 +27,7 @@ Map<String, dynamic> _$MarketModelToJson(_MarketModel instance) =>
       'name': instance.name,
       'image': instance.image,
       'current_price': instance.currentPrice,
+      'market_cap': instance.marketCap,
       'market_cap_rank': instance.marketCapRank,
       'price_change_percentage_24h': instance.priceChangePercentage24h,
       'sparkline_in_7d': instance.sparklineIn7d,

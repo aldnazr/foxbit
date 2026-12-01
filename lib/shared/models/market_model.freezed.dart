@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MarketModel {
 
- String? get id; String? get symbol; String? get name; String? get image;@JsonKey(name: 'current_price') num? get currentPrice;@JsonKey(name: 'market_cap_rank') num? get marketCapRank;@JsonKey(name: 'price_change_percentage_24h') num? get priceChangePercentage24h;@JsonKey(name: 'sparkline_in_7d') SparklineIn7d? get sparklineIn7d;
+ String? get id; String? get symbol; String? get name; String? get image;@JsonKey(name: 'current_price') num? get currentPrice;@JsonKey(name: 'market_cap') num? get marketCap;@JsonKey(name: 'market_cap_rank') num? get marketCapRank;@JsonKey(name: 'price_change_percentage_24h') num? get priceChangePercentage24h;@JsonKey(name: 'sparkline_in_7d') SparklineIn7d? get sparklineIn7d;
 /// Create a copy of MarketModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $MarketModelCopyWith<MarketModel> get copyWith => _$MarketModelCopyWithImpl<Mark
 @override
 bool operator ==(Object other) {
   final _this = this as MarketModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MarketModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.symbol, _this.symbol) || other.symbol == _this.symbol)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.currentPrice, _this.currentPrice) || other.currentPrice == _this.currentPrice)&&(identical(other.marketCapRank, _this.marketCapRank) || other.marketCapRank == _this.marketCapRank)&&(identical(other.priceChangePercentage24h, _this.priceChangePercentage24h) || other.priceChangePercentage24h == _this.priceChangePercentage24h)&&(identical(other.sparklineIn7d, _this.sparklineIn7d) || other.sparklineIn7d == _this.sparklineIn7d));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MarketModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.symbol, _this.symbol) || other.symbol == _this.symbol)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.currentPrice, _this.currentPrice) || other.currentPrice == _this.currentPrice)&&(identical(other.marketCap, _this.marketCap) || other.marketCap == _this.marketCap)&&(identical(other.marketCapRank, _this.marketCapRank) || other.marketCapRank == _this.marketCapRank)&&(identical(other.priceChangePercentage24h, _this.priceChangePercentage24h) || other.priceChangePercentage24h == _this.priceChangePercentage24h)&&(identical(other.sparklineIn7d, _this.sparklineIn7d) || other.sparklineIn7d == _this.sparklineIn7d));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MarketModel;
-  return Object.hash(runtimeType,_this.id,_this.symbol,_this.name,_this.image,_this.currentPrice,_this.marketCapRank,_this.priceChangePercentage24h,_this.sparklineIn7d);
+  return Object.hash(runtimeType,_this.id,_this.symbol,_this.name,_this.image,_this.currentPrice,_this.marketCap,_this.marketCapRank,_this.priceChangePercentage24h,_this.sparklineIn7d);
 }
 
 @override
 String toString() {
   final _this = this as MarketModel;
-  return 'MarketModel(id: ${_this.id}, symbol: ${_this.symbol}, name: ${_this.name}, image: ${_this.image}, currentPrice: ${_this.currentPrice}, marketCapRank: ${_this.marketCapRank}, priceChangePercentage24h: ${_this.priceChangePercentage24h}, sparklineIn7d: ${_this.sparklineIn7d})';
+  return 'MarketModel(id: ${_this.id}, symbol: ${_this.symbol}, name: ${_this.name}, image: ${_this.image}, currentPrice: ${_this.currentPrice}, marketCap: ${_this.marketCap}, marketCapRank: ${_this.marketCapRank}, priceChangePercentage24h: ${_this.priceChangePercentage24h}, sparklineIn7d: ${_this.sparklineIn7d})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $MarketModelCopyWith<$Res>  {
   factory $MarketModelCopyWith(MarketModel value, $Res Function(MarketModel) _then) = _$MarketModelCopyWithImpl;
 @useResult
 $Res call({
- String? id, String? symbol, String? name, String? image,@JsonKey(name: 'current_price') num? currentPrice,@JsonKey(name: 'market_cap_rank') num? marketCapRank,@JsonKey(name: 'price_change_percentage_24h') num? priceChangePercentage24h,@JsonKey(name: 'sparkline_in_7d') SparklineIn7d? sparklineIn7d
+ String? id, String? symbol, String? name, String? image,@JsonKey(name: 'current_price') num? currentPrice,@JsonKey(name: 'market_cap') num? marketCap,@JsonKey(name: 'market_cap_rank') num? marketCapRank,@JsonKey(name: 'price_change_percentage_24h') num? priceChangePercentage24h,@JsonKey(name: 'sparkline_in_7d') SparklineIn7d? sparklineIn7d
 });
 
 
@@ -71,13 +71,14 @@ class _$MarketModelCopyWithImpl<$Res>
 
 /// Create a copy of MarketModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? symbol = freezed,Object? name = freezed,Object? image = freezed,Object? currentPrice = freezed,Object? marketCapRank = freezed,Object? priceChangePercentage24h = freezed,Object? sparklineIn7d = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? symbol = freezed,Object? name = freezed,Object? image = freezed,Object? currentPrice = freezed,Object? marketCap = freezed,Object? marketCapRank = freezed,Object? priceChangePercentage24h = freezed,Object? sparklineIn7d = freezed,}) {
   return _then(MarketModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,symbol: freezed == symbol ? _self.symbol : symbol // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String?,currentPrice: freezed == currentPrice ? _self.currentPrice : currentPrice // ignore: cast_nullable_to_non_nullable
+as num?,marketCap: freezed == marketCap ? _self.marketCap : marketCap // ignore: cast_nullable_to_non_nullable
 as num?,marketCapRank: freezed == marketCapRank ? _self.marketCapRank : marketCapRank // ignore: cast_nullable_to_non_nullable
 as num?,priceChangePercentage24h: freezed == priceChangePercentage24h ? _self.priceChangePercentage24h : priceChangePercentage24h // ignore: cast_nullable_to_non_nullable
 as num?,sparklineIn7d: freezed == sparklineIn7d ? _self.sparklineIn7d : sparklineIn7d // ignore: cast_nullable_to_non_nullable
@@ -178,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? symbol,  String? name,  String? image, @JsonKey(name: 'current_price')  num? currentPrice, @JsonKey(name: 'market_cap_rank')  num? marketCapRank, @JsonKey(name: 'price_change_percentage_24h')  num? priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d')  SparklineIn7d? sparklineIn7d)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? symbol,  String? name,  String? image, @JsonKey(name: 'current_price')  num? currentPrice, @JsonKey(name: 'market_cap')  num? marketCap, @JsonKey(name: 'market_cap_rank')  num? marketCapRank, @JsonKey(name: 'price_change_percentage_24h')  num? priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d')  SparklineIn7d? sparklineIn7d)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MarketModel() when $default != null:
-return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,_that.marketCapRank,_that.priceChangePercentage24h,_that.sparklineIn7d);case _:
+return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,_that.marketCap,_that.marketCapRank,_that.priceChangePercentage24h,_that.sparklineIn7d);case _:
   return orElse();
 
 }
@@ -199,10 +200,10 @@ return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? symbol,  String? name,  String? image, @JsonKey(name: 'current_price')  num? currentPrice, @JsonKey(name: 'market_cap_rank')  num? marketCapRank, @JsonKey(name: 'price_change_percentage_24h')  num? priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d')  SparklineIn7d? sparklineIn7d)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? symbol,  String? name,  String? image, @JsonKey(name: 'current_price')  num? currentPrice, @JsonKey(name: 'market_cap')  num? marketCap, @JsonKey(name: 'market_cap_rank')  num? marketCapRank, @JsonKey(name: 'price_change_percentage_24h')  num? priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d')  SparklineIn7d? sparklineIn7d)  $default,) {final _that = this;
 switch (_that) {
 case _MarketModel():
-return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,_that.marketCapRank,_that.priceChangePercentage24h,_that.sparklineIn7d);case _:
+return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,_that.marketCap,_that.marketCapRank,_that.priceChangePercentage24h,_that.sparklineIn7d);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +220,10 @@ return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? symbol,  String? name,  String? image, @JsonKey(name: 'current_price')  num? currentPrice, @JsonKey(name: 'market_cap_rank')  num? marketCapRank, @JsonKey(name: 'price_change_percentage_24h')  num? priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d')  SparklineIn7d? sparklineIn7d)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? symbol,  String? name,  String? image, @JsonKey(name: 'current_price')  num? currentPrice, @JsonKey(name: 'market_cap')  num? marketCap, @JsonKey(name: 'market_cap_rank')  num? marketCapRank, @JsonKey(name: 'price_change_percentage_24h')  num? priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d')  SparklineIn7d? sparklineIn7d)?  $default,) {final _that = this;
 switch (_that) {
 case _MarketModel() when $default != null:
-return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,_that.marketCapRank,_that.priceChangePercentage24h,_that.sparklineIn7d);case _:
+return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,_that.marketCap,_that.marketCapRank,_that.priceChangePercentage24h,_that.sparklineIn7d);case _:
   return null;
 
 }
@@ -234,7 +235,7 @@ return $default(_that.id,_that.symbol,_that.name,_that.image,_that.currentPrice,
 @JsonSerializable()
 
 class _MarketModel implements MarketModel {
-  const _MarketModel({this.id, this.symbol, this.name, this.image, @JsonKey(name: 'current_price') this.currentPrice, @JsonKey(name: 'market_cap_rank') this.marketCapRank, @JsonKey(name: 'price_change_percentage_24h') this.priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d') this.sparklineIn7d});
+  const _MarketModel({this.id, this.symbol, this.name, this.image, @JsonKey(name: 'current_price') this.currentPrice, @JsonKey(name: 'market_cap') this.marketCap, @JsonKey(name: 'market_cap_rank') this.marketCapRank, @JsonKey(name: 'price_change_percentage_24h') this.priceChangePercentage24h, @JsonKey(name: 'sparkline_in_7d') this.sparklineIn7d});
   factory _MarketModel.fromJson(Map<String, dynamic> json) => _$MarketModelFromJson(json);
 
 @override final  String? id;
@@ -242,6 +243,7 @@ class _MarketModel implements MarketModel {
 @override final  String? name;
 @override final  String? image;
 @override@JsonKey(name: 'current_price') final  num? currentPrice;
+@override@JsonKey(name: 'market_cap') final  num? marketCap;
 @override@JsonKey(name: 'market_cap_rank') final  num? marketCapRank;
 @override@JsonKey(name: 'price_change_percentage_24h') final  num? priceChangePercentage24h;
 @override@JsonKey(name: 'sparkline_in_7d') final  SparklineIn7d? sparklineIn7d;
@@ -259,18 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MarketModel&&(identical(other.id, id) || other.id == id)&&(identical(other.symbol, symbol) || other.symbol == symbol)&&(identical(other.name, name) || other.name == name)&&(identical(other.image, image) || other.image == image)&&(identical(other.currentPrice, currentPrice) || other.currentPrice == currentPrice)&&(identical(other.marketCapRank, marketCapRank) || other.marketCapRank == marketCapRank)&&(identical(other.priceChangePercentage24h, priceChangePercentage24h) || other.priceChangePercentage24h == priceChangePercentage24h)&&(identical(other.sparklineIn7d, sparklineIn7d) || other.sparklineIn7d == sparklineIn7d));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MarketModel&&(identical(other.id, id) || other.id == id)&&(identical(other.symbol, symbol) || other.symbol == symbol)&&(identical(other.name, name) || other.name == name)&&(identical(other.image, image) || other.image == image)&&(identical(other.currentPrice, currentPrice) || other.currentPrice == currentPrice)&&(identical(other.marketCap, marketCap) || other.marketCap == marketCap)&&(identical(other.marketCapRank, marketCapRank) || other.marketCapRank == marketCapRank)&&(identical(other.priceChangePercentage24h, priceChangePercentage24h) || other.priceChangePercentage24h == priceChangePercentage24h)&&(identical(other.sparklineIn7d, sparklineIn7d) || other.sparklineIn7d == sparklineIn7d));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,symbol,name,image,currentPrice,marketCapRank,priceChangePercentage24h,sparklineIn7d);
+    return Object.hash(runtimeType,id,symbol,name,image,currentPrice,marketCap,marketCapRank,priceChangePercentage24h,sparklineIn7d);
 }
 
 @override
 String toString() {
-    return 'MarketModel(id: $id, symbol: $symbol, name: $name, image: $image, currentPrice: $currentPrice, marketCapRank: $marketCapRank, priceChangePercentage24h: $priceChangePercentage24h, sparklineIn7d: $sparklineIn7d)';
+    return 'MarketModel(id: $id, symbol: $symbol, name: $name, image: $image, currentPrice: $currentPrice, marketCap: $marketCap, marketCapRank: $marketCapRank, priceChangePercentage24h: $priceChangePercentage24h, sparklineIn7d: $sparklineIn7d)';
 }
 
 
@@ -281,7 +283,7 @@ abstract mixin class _$MarketModelCopyWith<$Res> implements $MarketModelCopyWith
   factory _$MarketModelCopyWith(_MarketModel value, $Res Function(_MarketModel) _then) = __$MarketModelCopyWithImpl;
 @override @useResult
 $Res call({
- String? id, String? symbol, String? name, String? image,@JsonKey(name: 'current_price') num? currentPrice,@JsonKey(name: 'market_cap_rank') num? marketCapRank,@JsonKey(name: 'price_change_percentage_24h') num? priceChangePercentage24h,@JsonKey(name: 'sparkline_in_7d') SparklineIn7d? sparklineIn7d
+ String? id, String? symbol, String? name, String? image,@JsonKey(name: 'current_price') num? currentPrice,@JsonKey(name: 'market_cap') num? marketCap,@JsonKey(name: 'market_cap_rank') num? marketCapRank,@JsonKey(name: 'price_change_percentage_24h') num? priceChangePercentage24h,@JsonKey(name: 'sparkline_in_7d') SparklineIn7d? sparklineIn7d
 });
 
 
@@ -298,13 +300,14 @@ class __$MarketModelCopyWithImpl<$Res>
 
 /// Create a copy of MarketModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? symbol = freezed,Object? name = freezed,Object? image = freezed,Object? currentPrice = freezed,Object? marketCapRank = freezed,Object? priceChangePercentage24h = freezed,Object? sparklineIn7d = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? symbol = freezed,Object? name = freezed,Object? image = freezed,Object? currentPrice = freezed,Object? marketCap = freezed,Object? marketCapRank = freezed,Object? priceChangePercentage24h = freezed,Object? sparklineIn7d = freezed,}) {
   return _then(_MarketModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,symbol: freezed == symbol ? _self.symbol : symbol // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String?,currentPrice: freezed == currentPrice ? _self.currentPrice : currentPrice // ignore: cast_nullable_to_non_nullable
+as num?,marketCap: freezed == marketCap ? _self.marketCap : marketCap // ignore: cast_nullable_to_non_nullable
 as num?,marketCapRank: freezed == marketCapRank ? _self.marketCapRank : marketCapRank // ignore: cast_nullable_to_non_nullable
 as num?,priceChangePercentage24h: freezed == priceChangePercentage24h ? _self.priceChangePercentage24h : priceChangePercentage24h // ignore: cast_nullable_to_non_nullable
 as num?,sparklineIn7d: freezed == sparklineIn7d ? _self.sparklineIn7d : sparklineIn7d // ignore: cast_nullable_to_non_nullable
