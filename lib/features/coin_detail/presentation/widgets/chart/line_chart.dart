@@ -19,7 +19,7 @@ typedef _Palette = ({Color grid, Color muted, Color background, Color text});
 ///
 /// [onScrub] dipanggil dengan titik terdekat saat jari menahan lalu menggeser
 /// di atas chart, dan dengan null saat jari dilepas.
-class const PriceChart({
+class const LineChart({
   super.key,
   required final List<ChartPoint> points,
   required final DisplayCurrency currency,
@@ -27,15 +27,15 @@ class const PriceChart({
   final ValueChanged<ChartPoint?>? onScrub,
 }) extends StatefulWidget {
   @override
-  State<PriceChart> createState() => _PriceChartState();
+  State<LineChart> createState() => _PriceChartState();
 }
 
-class _PriceChartState extends State<PriceChart> {
+class _PriceChartState extends State<LineChart> {
   final ValueNotifier<int?> _hover = ValueNotifier<int?>(null);
   late _ChartStats _stats = _ChartStats.from(widget.points);
 
   @override
-  void didUpdateWidget(PriceChart oldWidget) {
+  void didUpdateWidget(LineChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.points, widget.points)) {
       _stats = _ChartStats.from(widget.points);

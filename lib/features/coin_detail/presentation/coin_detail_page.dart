@@ -1,24 +1,21 @@
 import 'dart:async';
 
-import 'package:foxbit/shared/widgets/default_appbar.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/coin_detail/application/coin_detail_controller.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/candle_chart.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/candle_summary.dart';
 import 'package:foxbit/features/coin_detail/presentation/utils/chart_formatters.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_chart.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_summary.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart_type_toggle.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_header.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_skeleton.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/converter_fields.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/line_chart.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/live_price_text.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/market_changes_card.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/price_chart.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/range_chips.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
@@ -27,9 +24,12 @@ import 'package:foxbit/shared/models/chart_point.dart';
 import 'package:foxbit/shared/models/coin_detail.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
 import 'package:foxbit/shared/models/portofolio_model.dart';
+import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
 import 'package:foxbit/shared/widgets/null_text.dart';
 import 'package:foxbit/shared/widgets/price_change_icon.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class CoinDetailPage extends ConsumerStatefulWidget {
   final String id;
@@ -229,7 +229,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
                     )
                   : IgnorePointer(
                       ignoring: state.isRangeLoading,
-                      child: PriceChart(
+                      child: LineChart(
                         points: points,
                         currency: currency,
                         lineColor: points.first.price <= points.last.price
