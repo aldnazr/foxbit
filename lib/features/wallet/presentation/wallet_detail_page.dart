@@ -210,16 +210,17 @@ class WalletDetailPage extends ConsumerWidget {
                     child: Center(child: Text('Belum ada transaksi')),
                   );
                 }
-                return Column(
-                  children: txs
-                      .map(
-                        (t) => _TxTile(
-                          key: ValueKey(t.hashCode),
-                          tx: t,
-                          symbol: wallet.chain.label,
-                        ),
-                      )
-                      .toList(),
+                return ListView.builder(
+                  itemCount: txs.length,
+                  itemBuilder: (context, index) {
+                    final transaction = txs[index];
+
+                    return _TxTile(
+                      key: ValueKey(transaction.id),
+                      walletTransaction: transaction,
+                      symbol: wallet.chain.label,
+                    );
+                  },
                 );
               },
             ),
@@ -230,15 +231,17 @@ class WalletDetailPage extends ConsumerWidget {
   }
 }
 
-class _TxTile extends StatelessWidget {
-  final WalletTx tx;
-  final String symbol;
-  const _TxTile({super.key, required this.tx, required this.symbol});
-
+class const _TxTile({
+  super.key,
+  required final WalletTx walletTransaction,
+  required final String symbol,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final color = tx.isIn ? positiveColor(context) : negativeColor(context);
-    final sign = tx.isIn ? '+' : '-';
+    final color = walletTransaction.isIn
+        ? positiveColor(context)
+        : negativeColor(context);
+    final sign = walletTransaction.isIn ? '+' : '-';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
@@ -255,13 +258,15 @@ class _TxTile extends StatelessWidget {
               color: color.withValues(alpha: 0.12),
             ),
             child: Icon(
-              tx.isIn ? Icons.arrow_downward : Icons.arrow_upward,
+              walletTransaction.isIn
+                  ? Icons.arrow_downward
+                  : Icons.arrow_upward,
               color: color,
               size: 18,
             ),
           ),
           title: Text(
-            '$sign${tx.amountCoin.toStringAsFixed(8)} $symbol',
+            '$sign${walletTransaction.amountCoin.toStringAsFixed(8)} $symbol',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
@@ -270,16 +275,18 @@ class _TxTile extends StatelessWidget {
             ),
           ),
           subtitle: Text(
-            tx.time != null ? tx.time.toString() : 'Pending',
+            walletTransaction.time != null
+                ? walletTransaction.time.toString()
+                : 'Pending',
             style: TextStyle(
               fontSize: 12,
               color: defaultTertiaryColor(context),
             ),
           ),
           trailing: Text(
-            tx.confirmed ? 'Confirmed' : 'Pending',
+            walletTransaction.confirmed ? 'Confirmed' : 'Pending',
             style: TextStyle(
-              color: tx.confirmed
+              color: walletTransaction.confirmed
                   ? positiveColor(context)
                   : warningColor(context),
               fontSize: 11,

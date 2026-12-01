@@ -1,34 +1,20 @@
-class WalletBalance {
-  final double coinAmount;
-  final double? usd;
-  final double? idr;
-  const WalletBalance({required this.coinAmount, this.usd, this.idr});
-}
+class WalletBalance({
+  required final double coinAmount,
+  final double? usd,
+  final double? idr,
+});
 
-class WalletTx {
-  final String id;
-  final DateTime? time;
-  final bool isIn;
-  final double amountCoin;
-  final bool confirmed;
-  const WalletTx({
-    required this.id,
-    required this.time,
-    required this.isIn,
-    required this.amountCoin,
-    this.confirmed = true,
-  });
-}
+class WalletTx({
+  required final String id,
+  required final DateTime? time,
+  required final bool isIn,
+  required final double amountCoin,
+  final bool confirmed = true,
+});
 
-class FiatPrices {
-  final double btcUsd;
-  final double btcIdr;
-  final double ethUsd;
-  final double ethIdr;
-  const FiatPrices({
-    required this.btcUsd,
-    required this.btcIdr,
-    required this.ethUsd,
-    required this.ethIdr,
-  });
-}
+class FiatPrices({
+  required final double btcUsd,
+  required final double btcIdr,
+  required final double ethUsd,
+  required final double ethIdr,
+});
