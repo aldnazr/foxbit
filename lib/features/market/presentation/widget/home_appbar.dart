@@ -11,8 +11,8 @@ class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      actionsPadding: const EdgeInsets.only(right: 16.0),
       leadingWidth: 58,
+      actionsPadding: const EdgeInsets.only(right: 16.0),
       leading: Padding(
         padding: const EdgeInsets.only(left: 20),
         child: CircleAvatar(
@@ -21,7 +21,7 @@ class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
           child: Image.asset('assets/app_logo.png', fit: .scaleDown),
         ),
       ),
-      titleSpacing: 10,
+      titleSpacing: 5,
       title: Text.rich(
         TextSpan(
           children: [
