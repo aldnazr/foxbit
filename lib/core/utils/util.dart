@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:foxbit/app/design/app_design.dart';
 
 Brightness _bright(BuildContext context) => Theme.of(context).brightness;
@@ -47,8 +46,3 @@ Color defaultPrimaryContainer(BuildContext context) =>
 
 Color defaultOnPrimaryContainer(BuildContext context) =>
     Theme.of(context).colorScheme.onPrimaryContainer;
-
-Future<bool?> isLogin() async {
-  final SharedPreferences prefs = await SharedPreferences.getInstance();
-  return prefs.getBool('isLogin');
-}
