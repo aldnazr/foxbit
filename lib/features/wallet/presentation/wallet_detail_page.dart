@@ -2,6 +2,7 @@ import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
@@ -64,7 +65,6 @@ class WalletDetailPage extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Ubah nama wallet',
-            iconSize: 20,
             onPressed: () async {
               final renamed = await showRenameWalletSheet(context, wallet);
               if (!context.mounted) return;
@@ -74,7 +74,15 @@ class WalletDetailPage extends ConsumerWidget {
                 );
               }
             },
-            icon: const Icon(Icons.edit_outlined),
+            icon: SvgPicture.asset(
+              'assets/icons/edit.svg',
+              width: 20,
+              height: 20,
+              colorFilter: ColorFilter.mode(
+                defaultSecondaryColor(context),
+                BlendMode.srcIn,
+              ),
+            ),
           ),
         ],
       ),
@@ -211,6 +219,8 @@ class WalletDetailPage extends ConsumerWidget {
                   );
                 }
                 return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: txs.length,
                   itemBuilder: (context, index) {
                     final transaction = txs[index];
@@ -219,6 +229,7 @@ class WalletDetailPage extends ConsumerWidget {
                       key: ValueKey(transaction.id),
                       walletTransaction: transaction,
                       symbol: wallet.chain.label,
+                      chain: wallet.chain,
                     );
                   },
                 );
@@ -235,17 +246,43 @@ class const _TxTile({
   super.key,
   required final WalletTx walletTransaction,
   required final String symbol,
+  required final Chain chain,
 }) extends StatelessWidget {
+  Future<void> _openExplorer(BuildContext context) async {
+    final id = walletTransaction.id;
+    if (id.isEmpty) return;
+
+    final uri = Uri.tryParse(
+      chain == Chain.btc
+          ? 'https://mempool.space/tx/$id'
+          : 'https://etherscan.io/tx/$id',
+    );
+    var opened = false;
+    if (uri != null) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (opened || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tidak bisa membuka explorer.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = walletTransaction.isIn
         ? positiveColor(context)
         : negativeColor(context);
     final sign = walletTransaction.isIn ? '+' : '-';
+    final openable = walletTransaction.id.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
         child: ListTile(
+          onTap: openable ? () => _openExplorer(context) : null,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 20,
             vertical: 8,
@@ -283,15 +320,28 @@ class const _TxTile({
               color: defaultTertiaryColor(context),
             ),
           ),
-          trailing: Text(
-            walletTransaction.confirmed ? 'Confirmed' : 'Pending',
-            style: TextStyle(
-              color: walletTransaction.confirmed
-                  ? positiveColor(context)
-                  : warningColor(context),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                walletTransaction.confirmed ? 'Confirmed' : 'Pending',
+                style: TextStyle(
+                  color: walletTransaction.confirmed
+                      ? positiveColor(context)
+                      : warningColor(context),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (openable) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.open_in_new,
+                  size: 14,
+                  color: defaultTertiaryColor(context),
+                ),
+              ],
+            ],
           ),
         ),
       ),
