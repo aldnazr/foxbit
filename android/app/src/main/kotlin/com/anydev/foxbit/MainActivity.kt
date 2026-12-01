@@ -1,4 +1,4 @@
-package com.myapp.foxbit
+package com.anydev.foxbit
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
