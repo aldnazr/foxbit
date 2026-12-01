@@ -54,6 +54,7 @@ class _MarketTabState extends ConsumerState<MarketPage> {
     final currency = ref.watch(currencyControllerProvider);
     final marketAsync = ref.watch(marketControllerProvider(currency));
     final topCoinsAsync = ref.watch(topCoinsControllerProvider);
+    final walletsAsync = ref.watch(walletsControllerProvider);
 
     final isLoadingPills = marketAsync.isLoading || topCoinsAsync.isLoading;
 
@@ -66,7 +67,8 @@ class _MarketTabState extends ConsumerState<MarketPage> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              const SliverToBoxAdapter(child: PortfolioHeroCard()),
+              if (walletsAsync.value?.isNotEmpty ?? false)
+                const SliverToBoxAdapter(child: PortfolioHeroCard()),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _TabPillsDelegate(

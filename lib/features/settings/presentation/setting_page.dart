@@ -6,24 +6,25 @@ import 'package:go_router/go_router.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/auth/application/auth_controller.dart';
+import 'package:foxbit/features/auth/application/biometric_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/features/settings/application/theme_controller.dart';
 
+Widget _iconBadge(BuildContext context, IconData icon) {
+  return Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: defaultContainer(context),
+      border: Border.all(color: Theme.of(context).colorScheme.outline),
+    ),
+    child: Icon(icon, size: 20),
+  );
+}
+
 class SettingPage extends ConsumerWidget {
   const SettingPage({super.key});
-
-  Widget _iconBadge(BuildContext context, IconData icon) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: defaultContainer(context),
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-      ),
-      child: Icon(icon, size: 20),
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,9 +33,10 @@ class SettingPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: DefaultAppbar(title: 'Pengaturan'),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 12),
             Card(
@@ -60,13 +62,15 @@ class SettingPage extends ConsumerWidget {
                   const Divider(height: 1, thickness: 0.7),
                   _currencyTile(context, ref, currency),
                   const Divider(height: 1, thickness: 0.7),
+                  const _BiometricTile(),
+                  const Divider(height: 1, thickness: 0.7),
                   ListTile(
                     minTileHeight: 70.0,
-                    leading: _iconBadge(context, Icons.logout),
-                    title: const Text('Logout'),
-                    subtitle: const Text('Keluar dari aplikasi'),
+                    leading: _iconBadge(context, Icons.lock_outline),
+                    title: const Text('Kunci aplikasi'),
+                    subtitle: const Text('Minta PIN saat membuka aplikasi'),
                     onTap: () {
-                      ref.read(authControllerProvider.notifier).logout();
+                      ref.read(authControllerProvider.notifier).lock();
                     },
                   ),
                 ],
@@ -135,6 +139,63 @@ class SettingPage extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _BiometricTile extends ConsumerStatefulWidget {
+  const _BiometricTile();
+
+  @override
+  ConsumerState<_BiometricTile> createState() => _BiometricTileState();
+}
+
+class _BiometricTileState extends ConsumerState<_BiometricTile> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool value) async {
+    if (_busy) return;
+
+    final notifier = ref.read(biometricControllerProvider.notifier);
+    setState(() => _busy = true);
+
+    if (!value) {
+      await notifier.disable();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      return;
+    }
+
+    final result = await notifier.enable();
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    if (result == BiometricEnableResult.success) return;
+
+    final message = switch (result) {
+      BiometricEnableResult.notEnrolled => 'Daftarkan sidik jari atau wajah pada pengaturan perangkat terlebih dahulu.',
+      BiometricEnableResult.unavailable =>
+        'Perangkat ini tidak mendukung autentikasi biometrik.',
+      BiometricEnableResult.success => '',
+    };
+
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = ref.watch(biometricControllerProvider);
+
+    return SwitchListTile(
+      value: enabled,
+      onChanged: _busy ? null : _toggle,
+      secondary: _iconBadge(context, Icons.fingerprint),
+      title: const Text('Biometric Authentication'),
+      subtitle: const Text(
+        'Use fingerprint or face recognition to unlock the application',
+      ),
     );
   }
 }
