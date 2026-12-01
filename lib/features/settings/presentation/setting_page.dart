@@ -62,11 +62,11 @@ class SettingPage extends ConsumerWidget {
                   const Divider(height: 1, thickness: 0.7),
                   ListTile(
                     minTileHeight: 70.0,
-                    leading: _iconBadge(context, Icons.logout),
-                    title: const Text('Logout'),
-                    subtitle: const Text('Keluar dari aplikasi'),
+                    leading: _iconBadge(context, Icons.lock_outline),
+                    title: const Text('Kunci aplikasi'),
+                    subtitle: const Text('Minta PIN saat membuka aplikasi'),
                     onTap: () {
-                      ref.read(authControllerProvider.notifier).logout();
+                      ref.read(authControllerProvider.notifier).lock();
                     },
                   ),
                 ],

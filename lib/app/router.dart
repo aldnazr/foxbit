@@ -1,7 +1,7 @@
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/features/auth/application/auth_controller.dart';
 import 'package:foxbit/features/auth/presentation/login_page.dart';
-import 'package:foxbit/features/auth/presentation/register_page.dart';
+import 'package:foxbit/features/auth/presentation/splash_page.dart';
 import 'package:foxbit/features/coin_detail/presentation/coin_detail_page.dart';
 import 'package:foxbit/features/home/presentation/home_shell.dart';
 import 'package:foxbit/features/insight/presentation/insight_page.dart';
@@ -25,24 +25,26 @@ GoRouter router(Ref ref) {
   final notifier = RouterNotifier(ref);
 
   return GoRouter(
-    initialLocation: '/market',
+    initialLocation: '/splash',
     refreshListenable: notifier,
     redirect: (context, state) {
       final authAsync = ref.read(authControllerProvider);
-      final authState = authAsync.value;
+      final location = state.matchedLocation;
+      final isLoginRoute = location == '/login';
 
-      if (authState == null) {
-        return null;
+      if (authAsync.isLoading) {
+        return location == '/splash' ? null : '/splash';
       }
 
-      final isAuth = authState.isAuthenticated;
-      final location = state.matchedLocation;
-      final isAuthRoute = location == '/login' || location == '/register';
+      final authState = authAsync.value;
+      if (authState == null) {
+        return isLoginRoute ? null : '/login';
+      }
 
-      if (!isAuth && !isAuthRoute) {
+      if (!authState.isAuthenticated && !isLoginRoute) {
         return '/login';
       }
-      if (isAuth && isAuthRoute) {
+      if (authState.isAuthenticated && isLoginRoute) {
         return '/market';
       }
       return null;
@@ -50,14 +52,14 @@ GoRouter router(Ref ref) {
     routes: [
       GoRoute(path: '/', redirect: (_, _) => '/market'),
       GoRoute(
+        path: '/splash',
+        pageBuilder: (context, state) =>
+            _fadeSlidePage(key: state.pageKey, child: const SplashPage()),
+      ),
+      GoRoute(
         path: '/login',
         pageBuilder: (context, state) =>
             _fadeSlidePage(key: state.pageKey, child: const LoginPage()),
-      ),
-      GoRoute(
-        path: '/register',
-        pageBuilder: (context, state) =>
-            _fadeSlidePage(key: state.pageKey, child: const RegisterPage()),
       ),
       GoRoute(
         path: '/settings',

@@ -1,58 +1,62 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:foxbit/core/utils/pref_key.dart';
 
 part 'auth_controller.g.dart';
 
+const _pinStorageKey = 'app_pin';
+
+enum PinCheckResult { success, mismatch, failure }
+
 class AuthState {
   final bool isAuthenticated;
-  final String? username;
+  final bool hasPin;
 
-  const AuthState({required this.isAuthenticated, this.username});
+  const AuthState({required this.isAuthenticated, required this.hasPin});
 
-  const AuthState.unauthenticated() : isAuthenticated = false, username = null;
+  const AuthState.locked({required this.hasPin}) : isAuthenticated = false;
 
-  const AuthState.authenticated(String name)
-    : isAuthenticated = true,
-      username = name;
+  const AuthState.unlocked({required this.hasPin}) : isAuthenticated = true;
 }
 
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
+  final _storage = const FlutterSecureStorage();
+
   @override
   Future<AuthState> build() async {
-    final pref = await SharedPreferences.getInstance();
-    final isLogin = pref.getBool(PrefKey.isLogin.key) ?? false;
-    final username = pref.getString(PrefKey.username.key);
-    if (isLogin && username != null && username.isNotEmpty) {
-      return AuthState.authenticated(username);
-    }
-    return const AuthState.unauthenticated();
+    final pin = await _storage.read(key: _pinStorageKey);
+    return AuthState.locked(hasPin: pin != null && pin.isNotEmpty);
   }
 
-  Future<bool> login(String username, String password) async {
-    final pref = await SharedPreferences.getInstance();
-    final savedUsername = pref.getString(PrefKey.username.key);
-    final savedPassword = pref.getString(PrefKey.password.key);
-
-    if (savedUsername == username && savedPassword == password) {
-      await pref.setBool(PrefKey.isLogin.key, true);
-      state = AsyncData(AuthState.authenticated(username));
+  Future<bool> setPin(String pin) async {
+    try {
+      await _storage.write(key: _pinStorageKey, value: pin);
+      state = const AsyncData(AuthState.unlocked(hasPin: true));
       return true;
+    } on Exception {
+      return false;
     }
-    return false;
   }
 
-  Future<bool> register(String username, String password) async {
-    final pref = await SharedPreferences.getInstance();
-    await pref.setString(PrefKey.username.key, username);
-    await pref.setString(PrefKey.password.key, password);
-    return true;
+  Future<PinCheckResult> verifyPin(String pin) async {
+    try {
+      final storedPin = await _storage.read(key: _pinStorageKey);
+      if (storedPin == null || storedPin.isEmpty) {
+        state = const AsyncData(AuthState.locked(hasPin: false));
+        return PinCheckResult.failure;
+      }
+      if (storedPin != pin) {
+        return PinCheckResult.mismatch;
+      }
+      state = const AsyncData(AuthState.unlocked(hasPin: true));
+      return PinCheckResult.success;
+    } on Exception {
+      return PinCheckResult.failure;
+    }
   }
 
-  Future<void> logout() async {
-    final pref = await SharedPreferences.getInstance();
-    await pref.setBool(PrefKey.isLogin.key, false);
-    state = const AsyncData(AuthState.unauthenticated());
+  void lock() {
+    final hasPin = state.value?.hasPin ?? true;
+    state = AsyncData(AuthState.locked(hasPin: hasPin));
   }
 }
