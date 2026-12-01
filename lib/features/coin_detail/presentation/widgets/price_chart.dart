@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/chart_formatters.dart';
+import 'package:foxbit/features/coin_detail/presentation/utils/chart_formatters.dart';
 import 'package:foxbit/shared/models/chart_point.dart';
 import 'package:material_ui/material_ui.dart';
 
