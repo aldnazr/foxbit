@@ -55,6 +55,11 @@ class AuthController extends _$AuthController {
     }
   }
 
+  void unlockWithBiometrics() {
+    final hasPin = state.value?.hasPin ?? true;
+    state = AsyncData(AuthState.unlocked(hasPin: hasPin));
+  }
+
   void lock() {
     final hasPin = state.value?.hasPin ?? true;
     state = AsyncData(AuthState.locked(hasPin: hasPin));
