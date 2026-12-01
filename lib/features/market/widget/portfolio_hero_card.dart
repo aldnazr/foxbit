@@ -60,18 +60,20 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                           color: defaultTertiaryColor(context),
                         ),
                       ),
-                      SvgPicture.asset(
-                        hideBalance
-                            ? 'assets/icons/visibility_off.svg'
-                            : 'assets/icons/visibility_on.svg',
-                        width: 16,
-                        height: 16,
-                        colorFilter: ColorFilter.mode(
-                          defaultTertiaryColor(context),
-                          BlendMode.srcIn,
-                        ),
-                        excludeFromSemantics: true,
-                      ),
+                      summaryAsync.isLoading
+                          ? const Bone(width: 16, height: 16, uniRadius: 8)
+                          : SvgPicture.asset(
+                              hideBalance
+                                  ? 'assets/icons/visibility_off.svg'
+                                  : 'assets/icons/visibility_on.svg',
+                              width: 16,
+                              height: 16,
+                              colorFilter: ColorFilter.mode(
+                                defaultTertiaryColor(context),
+                                BlendMode.srcIn,
+                              ),
+                              excludeFromSemantics: true,
+                            ),
                     ],
                   ),
                   PressDim(

@@ -1,9 +1,10 @@
+import 'package:foxbit/shared/widgets/coin_price_column.dart';
 import 'package:foxbit/shared/widgets/default_appbar.dart';
-import 'package:foxbit/shared/widgets/price_change_icon.dart';
-import 'package:foxbit/shared/widgets/shrink_to_fit_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
@@ -25,8 +26,8 @@ const double _kCompactSpacing = 6;
 const double _kSortArrow = 18;
 const double _kPriceWidth = 96;
 const double _kCompactPriceWidth = 82;
-const double _kCapWidth = 72;
-const double _kCompactCapWidth = 62;
+const double _kCapWidth = 112;
+const double _kCompactCapWidth = 96;
 
 class _TableMetrics({
   required final double nameWidth,
@@ -57,9 +58,7 @@ class _TableMetrics({
   }
 }
 
-class PortofolioPage extends ConsumerStatefulWidget {
-  const PortofolioPage({super.key});
-
+class const PortofolioPage({super.key}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<PortofolioPage> createState() => _PortofolioPageState();
 }
@@ -162,7 +161,22 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
     return Scaffold(
       appBar: const DefaultAppbar(title: 'Portofolio'),
       body: portoAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        skipLoadingOnRefresh: true,
+        loading: () => LayoutBuilder(
+          builder: (context, constraints) {
+            final metrics = _TableMetrics.fromWidth(constraints.maxWidth);
+            final bottomSpacer = MediaQuery.viewPaddingOf(context).bottom + 88;
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                children: [
+                  _PortfolioTableSkeleton(metrics: metrics),
+                  SizedBox(height: bottomSpacer),
+                ],
+              ),
+            );
+          },
+        ),
         error: (err, st) => Center(child: Text('Error: $err')),
         data: (portofolioList) {
           if (portofolioList.isEmpty) {
@@ -178,6 +192,7 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
           final marketsAsync = ref.watch(portofolioMarketsProvider(currency));
           final markets = marketsAsync.value ?? const <String, MarketModel>{};
           final marketReady = marketsAsync.hasValue && !marketsAsync.hasError;
+          final marketLoading = marketsAsync.isLoading && !marketReady;
           final ordered = _ordered(
             portofolioList,
             markets,
@@ -191,44 +206,50 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
               builder: (context, constraints) {
                 final metrics = _TableMetrics.fromWidth(constraints.maxWidth);
                 final sortColumnIndex = _sortColumnIndex(marketReady);
+                final table = DataTable(
+                  columns: _columns(context, metrics),
+                  rows: _rows(
+                    context,
+                    ordered,
+                    markets,
+                    currency,
+                    metrics,
+                    skeletonValues: marketLoading,
+                  ),
+                  sortColumnIndex: sortColumnIndex,
+                  sortAscending: _ascending,
+                  showCheckboxColumn: false,
+                  horizontalMargin: metrics.margin,
+                  columnSpacing: metrics.spacing,
+                  headingRowHeight: 40,
+                  dataRowMinHeight: 46,
+                  dataRowMaxHeight: 56,
+                  dividerThickness: 1,
+                  headingTextStyle: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                    color: defaultSecondaryColor(context),
+                  ),
+                );
 
                 return SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     children: [
-                      if (marketsAsync.isLoading)
-                        const LinearProgressIndicator(minHeight: 2),
                       if (marketsAsync.hasError)
                         _MarketErrorNotice(
                           onRetry: () => ref.invalidate(
                             portofolioMarketsProvider(currency),
                           ),
                         ),
-                      DataTable(
-                        columns: _columns(context, metrics),
-                        rows: _rows(
-                          context,
-                          ordered,
-                          markets,
-                          currency,
-                          metrics,
-                        ),
-                        sortColumnIndex: sortColumnIndex,
-                        sortAscending: _ascending,
-                        showCheckboxColumn: false,
-                        horizontalMargin: metrics.margin,
-                        columnSpacing: metrics.spacing,
-                        headingRowHeight: 40,
-                        dataRowMinHeight: 46,
-                        dataRowMaxHeight: 56,
-                        dividerThickness: 1,
-                        headingTextStyle: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.2,
-                          color: defaultSecondaryColor(context),
-                        ),
-                      ),
+                      if (marketLoading)
+                        _SkeletonZone(
+                          label: 'Memuat harga portofolio',
+                          child: table,
+                        )
+                      else
+                        table,
                       SizedBox(height: bottomSpacer),
                     ],
                   ),
@@ -244,14 +265,15 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
   List<DataColumn> _columns(BuildContext context, _TableMetrics metrics) {
     return [
       DataColumn(
+        onSort: _onSort,
         label: SizedBox(
           width: metrics.nameWidth,
           child: const Text('Aset', maxLines: 1, overflow: .ellipsis),
         ),
-        onSort: _onSort,
       ),
       DataColumn(
         numeric: true,
+        onSort: _onSort,
         label: SizedBox(
           width: metrics.priceWidth,
           child: const Text(
@@ -261,21 +283,21 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
             textAlign: .end,
           ),
         ),
-        onSort: _onSort,
       ),
       DataColumn(
         numeric: true,
+        tooltip: 'Kapitalisasi pasar',
+        onSort: _onSort,
         label: SizedBox(
           width: metrics.capWidth,
           child: const Text(
             'Kapitalisasi Pasar',
             maxLines: 1,
             softWrap: false,
+            overflow: .visible,
             textAlign: .right,
           ),
         ),
-        tooltip: 'Kapitalisasi pasar',
-        onSort: _onSort,
       ),
     ];
   }
@@ -285,8 +307,9 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
     List<PortofolioModel> items,
     Map<String, MarketModel> markets,
     DisplayCurrency currency,
-    _TableMetrics metrics,
-  ) {
+    _TableMetrics metrics, {
+    bool skeletonValues = false,
+  }) {
     return [
       for (final data in items)
         _row(
@@ -295,6 +318,7 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
           market: markets[data.id],
           currency: currency,
           metrics: metrics,
+          skeletonValues: skeletonValues,
         ),
     ];
   }
@@ -305,6 +329,7 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
     required MarketModel? market,
     required DisplayCurrency currency,
     required _TableMetrics metrics,
+    bool skeletonValues = false,
   }) {
     return DataRow(
       key: ValueKey('portfolio-${data.id}'),
@@ -312,18 +337,56 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
       cells: [
         DataCell(_nameCell(context, data, metrics)),
         DataCell(
-          _priceCell(
-            context,
-            price: market?.currentPrice,
-            change: market?.priceChangePercentage24h,
-            currency: currency,
-            width: metrics.priceWidth,
-          ),
+          skeletonValues
+              ? _priceSkeleton(metrics.priceWidth)
+              : _priceCell(
+                  context,
+                  price: market?.currentPrice,
+                  change: market?.priceChangePercentage24h,
+                  currency: currency,
+                  width: metrics.priceWidth,
+                ),
         ),
         DataCell(
-          _capCell(context, market?.marketCap, currency, metrics.capWidth),
+          skeletonValues
+              ? _capSkeleton(metrics.capWidth)
+              : _capCell(
+                  context,
+                  market?.marketCap,
+                  currency,
+                  metrics.capWidth,
+                ),
         ),
       ],
+    );
+  }
+
+  Widget _priceSkeleton(double width) {
+    return SizedBox(
+      width: width,
+      child: const Align(
+        alignment: Alignment.centerRight,
+        child: Column(
+          mainAxisSize: .min,
+          mainAxisAlignment: .center,
+          crossAxisAlignment: .end,
+          children: [
+            Bone(width: 62, height: 12, uniRadius: 4),
+            SizedBox(height: 4),
+            Bone(width: 42, height: 9, uniRadius: 4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _capSkeleton(double width) {
+    return SizedBox(
+      width: width,
+      child: const Align(
+        alignment: Alignment.centerRight,
+        child: Bone(width: 64, height: 12, uniRadius: 4),
+      ),
     );
   }
 
@@ -406,30 +469,13 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
             : FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: Column(
-                  mainAxisSize: .min,
-                  crossAxisAlignment: .end,
-                  children: [
-                    ShrinkToFitText(
-                      text: Formatter.formatCurrency(price, currency: currency),
-                      minFontSize: 11,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: .w600,
-                        letterSpacing: -0.5,
-                        fontFeatures: const [.tabularFigures()],
-                        color: defaultTitleColor(context),
-                      ),
-                    ),
-                    if (change != null)
-                      PriceChangeIcon(
-                        change >= 0,
-                        label: Formatter.formatPercent(change),
-                        fontSize: 13,
-                        fontWeight: .w500,
-                        letterSpacing: -0.5,
-                      ),
-                  ],
+                child: CoinPriceColumn(
+                  price: price,
+                  priceChangePercentage24h: change,
+                  currency: currency,
+                  fontSize: 12.5,
+                  fontWeight: .w700,
+                  letterSpacing: -0.2,
                 ),
               ),
       ),
@@ -449,8 +495,8 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
         child: marketCap == null
             ? const NullText()
             : FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
+                fit: .scaleDown,
+                alignment: .centerRight,
                 child: Text(
                   Formatter.formatCompactCurrency(marketCap, currency),
                   maxLines: 1,
@@ -477,6 +523,146 @@ class _PortofolioPageState extends ConsumerState<PortofolioPage> {
         symbol: data.symbol,
         image: data.image,
         marketCapRank: data.marketCapRank,
+      ),
+    );
+  }
+}
+
+class const _SkeletonZone({
+  required final String label,
+  required final Widget child,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      container: true,
+      label: label,
+      child: Skeletonizer.zone(
+        effect: reduceMotion
+            ? SolidColorEffect(
+                color: AppDesign.surfaceAlt(Theme.of(context).brightness),
+              )
+            : null,
+        child: child,
+      ),
+    );
+  }
+}
+
+class const _PortfolioTableSkeleton({required final _TableMetrics metrics})
+    extends StatelessWidget {
+  static const _rowCount = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = metrics.nameWidth < 72;
+    final avatarRadius = compact ? 10.0 : 14.0;
+    final gap = compact ? 6.0 : 10.0;
+    final textWidth = (metrics.nameWidth - (avatarRadius * 2 + gap + 2))
+        .clamp(8.0, double.infinity)
+        .toDouble();
+
+    return _SkeletonZone(
+      label: 'Memuat portofolio',
+      child: DataTable(
+        columns: [
+          DataColumn(
+            label: SizedBox(
+              width: metrics.nameWidth,
+              child: const Align(
+                alignment: Alignment.centerLeft,
+                child: Bone(width: 36, height: 10, uniRadius: 4),
+              ),
+            ),
+          ),
+          DataColumn(
+            numeric: true,
+            label: SizedBox(
+              width: metrics.priceWidth,
+              child: const Align(
+                alignment: Alignment.centerRight,
+                child: Bone(width: 62, height: 10, uniRadius: 4),
+              ),
+            ),
+          ),
+          DataColumn(
+            numeric: true,
+            label: SizedBox(
+              width: metrics.capWidth,
+              child: const Align(
+                alignment: Alignment.centerRight,
+                child: Bone(width: 72, height: 10, uniRadius: 4),
+              ),
+            ),
+          ),
+        ],
+        rows: [
+          for (var i = 0; i < _rowCount; i++)
+            DataRow(
+              cells: [
+                DataCell(
+                  SizedBox(
+                    width: metrics.nameWidth,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Bone.circle(size: avatarRadius * 2),
+                        SizedBox(width: gap),
+                        SizedBox(
+                          width: textWidth,
+                          child: const Column(
+                            mainAxisSize: .min,
+                            mainAxisAlignment: .center,
+                            crossAxisAlignment: .start,
+                            children: [
+                              Bone(width: 72, height: 12, uniRadius: 4),
+                              SizedBox(height: 4),
+                              Bone(width: 40, height: 9, uniRadius: 4),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                DataCell(
+                  SizedBox(
+                    width: metrics.priceWidth,
+                    child: const Align(
+                      alignment: Alignment.centerRight,
+                      child: Column(
+                        mainAxisSize: .min,
+                        mainAxisAlignment: .center,
+                        crossAxisAlignment: .end,
+                        children: [
+                          Bone(width: 62, height: 12, uniRadius: 4),
+                          SizedBox(height: 4),
+                          Bone(width: 42, height: 9, uniRadius: 4),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                DataCell(
+                  SizedBox(
+                    width: metrics.capWidth,
+                    child: const Align(
+                      alignment: Alignment.centerRight,
+                      child: Bone(width: 64, height: 12, uniRadius: 4),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+        showCheckboxColumn: false,
+        horizontalMargin: metrics.margin,
+        columnSpacing: metrics.spacing,
+        headingRowHeight: 40,
+        dataRowMinHeight: 46,
+        dataRowMaxHeight: 56,
+        dividerThickness: 1,
       ),
     );
   }
