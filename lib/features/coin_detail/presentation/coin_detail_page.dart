@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
@@ -35,7 +38,8 @@ class CoinDetailPage extends ConsumerStatefulWidget {
   ConsumerState<CoinDetailPage> createState() => _CoinDetailPageState();
 }
 
-class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
+class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
+    with WidgetsBindingObserver {
   final _textCoinController = TextEditingController();
   final _textCurrencyController = TextEditingController();
   final _scrub = ValueNotifier<ChartPoint?>(null);
@@ -47,7 +51,29 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage> {
   static const _ranges = ['1D', '7D', '14D', '1M', '3M', '6M', '1Y'];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setWakelock(true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _setWakelock(state == AppLifecycleState.resumed);
+  }
+
+  void _setWakelock(bool enabled) {
+    unawaited(
+      (enabled ? WakelockPlus.enable() : WakelockPlus.disable()).catchError(
+        (_) {},
+      ),
+    );
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _setWakelock(false);
     _textCoinController.dispose();
     _textCurrencyController.dispose();
     _scrub.dispose();
@@ -686,31 +712,30 @@ class const _RangeChip({
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: duration,
+        curve: AppDesign.curve,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: selected
+              ? accent.withValues(alpha: 0.18)
+              : defaultContainer(context),
           borderRadius: BorderRadius.circular(AppDesign.full),
-          splashColor: accent.withValues(alpha: 0.14),
-          highlightColor: Colors.transparent,
-          hoverColor: accent.withValues(alpha: 0.08),
-          focusColor: accent.withValues(alpha: 0.16),
-          child: SizedBox(
-            height: 44,
-            child: Center(
-              child: AnimatedContainer(
-                duration: duration,
-                curve: AppDesign.curve,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? accent.withValues(alpha: 0.18)
-                      : defaultContainer(context),
-                  borderRadius: BorderRadius.circular(AppDesign.full),
-                ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppDesign.full),
+            splashColor: accent.withValues(alpha: 0.14),
+            highlightColor: Colors.transparent,
+            hoverColor: accent.withValues(alpha: 0.08),
+            focusColor: accent.withValues(alpha: 0.16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Center(
                 child: Text(
                   label,
                   style: TextStyle(

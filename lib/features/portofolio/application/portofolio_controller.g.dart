@@ -35,7 +35,7 @@ final class PortofolioControllerProvider
 }
 
 String _$portofolioControllerHash() =>
-    r'0c1054ee5a1c2bb97e404367357fe5809850921b';
+    r'd7df6ff00e7b796fd9ed963f1a8203300ed4ec60';
 
 abstract class _$PortofolioController
     extends $AsyncNotifier<List<PortofolioModel>> {

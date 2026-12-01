@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:foxbit/core/utils/util.dart';
 
-class const NullText({super.key}) extends StatelessWidget {
+class const NullText({super.key, final String? text}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -13,7 +13,7 @@ class const NullText({super.key}) extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        'Tidak ada data',
+        text ?? '',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w500,

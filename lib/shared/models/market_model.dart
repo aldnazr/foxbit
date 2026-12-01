@@ -11,6 +11,7 @@ abstract class MarketModel with _$MarketModel {
     String? name,
     String? image,
     @JsonKey(name: 'current_price') num? currentPrice,
+    @JsonKey(name: 'market_cap') num? marketCap,
     @JsonKey(name: 'market_cap_rank') num? marketCapRank,
     @JsonKey(name: 'price_change_percentage_24h') num? priceChangePercentage24h,
     @JsonKey(name: 'sparkline_in_7d') SparklineIn7d? sparklineIn7d,

@@ -10,30 +10,39 @@ class const CoinPriceColumn({
   required final num? price,
   required final num? priceChangePercentage24h,
   required final DisplayCurrency currency,
+  final double fontSize = 14.0,
+  final FontWeight fontWeight = FontWeight.w700,
+  final double letterSpacing = -0.8,
+  final CrossAxisAlignment crossAxisAlignment = .end,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final currentPrice = price;
+    final change24h = priceChangePercentage24h;
+
     return Column(
+      mainAxisSize: .min,
       mainAxisAlignment: .center,
-      crossAxisAlignment: .end,
+      crossAxisAlignment: crossAxisAlignment,
       children: [
-        price == null
+        currentPrice == null
             ? const NullText()
             : Text(
-                Formatter.formatCurrency(price!, currency: currency),
+                Formatter.formatCurrency(currentPrice, currency: currency),
                 style: TextStyle(
-                  fontSize: 14.0,
-                  fontWeight: .w700,
-                  letterSpacing: -0.8,
+                  fontSize: fontSize,
+                  fontWeight: fontWeight,
+                  letterSpacing: letterSpacing,
                   color: defaultTitleColor(context),
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-        priceChangePercentage24h == null
+        change24h == null
             ? const NullText()
             : PriceChangeIcon(
-                priceChangePercentage24h! > 0,
-                label: Formatter.formatPercent(priceChangePercentage24h!),
+                change24h > 0,
+                label: Formatter.formatPercent(change24h),
+                fontSize: fontSize,
               ),
       ],
     );

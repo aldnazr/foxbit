@@ -4,59 +4,35 @@ import 'package:dio/dio.dart';
 import 'package:foxbit/core/config/env.dart';
 import 'package:foxbit/core/error/app_failure.dart';
 import 'package:foxbit/core/network/dio_error_mapper.dart';
+import 'package:foxbit/data/api/endpoint.dart';
+import 'package:foxbit/features/wallet/domain/etherscan_models.dart';
 import 'package:foxbit/features/wallet/domain/wallet_models.dart';
 
 class EtherscanSource {
   final Dio dio;
   EtherscanSource(this.dio);
 
-  String _url(Map<String, String> params) {
-    final q = <String, String>{
-      'chainid': '1',
-      'apikey': Env.etherscanApiKey,
-      ...params,
-    };
-    return '?${q.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
-  }
-
   Future<double> fetchBalance(String address) async {
     if (!Env.hasEtherscanKey) {
       throw const AppFailure('API key Etherscan belum dikonfigurasi');
     }
     try {
-      final res = await dio.get(
-        _url({
-          'module': 'account',
-          'action': 'balance',
-          'address': address,
-          'tag': 'latest',
-        }),
+      final res = await dio.get(Endpoint.etherscanBalance(address));
+      final data = EtherscanBalanceResponse.fromJson(_asMap(res.data));
+      if (data.status == '1') {
+        final wei = BigInt.tryParse(data.result) ?? BigInt.zero;
+        return wei.toDouble() / 1e18;
+      }
+      throw AppFailure(
+        data.result.isNotEmpty
+            ? data.result
+            : data.message.isNotEmpty
+            ? data.message
+            : 'Gagal memuat saldo',
       );
-      return _parseBalance(res.data);
     } catch (e) {
       throw mapDioError(e);
     }
-  }
-
-  double _parseBalance(dynamic data) {
-    final m = data is Map
-        ? Map<String, dynamic>.from(data)
-        : <String, dynamic>{};
-    final status = m['status']?.toString();
-    if (status == '1') {
-      final result = m['result']?.toString() ?? '0';
-      final wei = BigInt.tryParse(result) ?? BigInt.zero;
-      return wei.toDouble() / 1e18;
-    }
-    final msg = m['message']?.toString() ?? '';
-    final result = m['result']?.toString() ?? '';
-    throw AppFailure(
-      result.isNotEmpty
-          ? result
-          : msg.isNotEmpty
-          ? msg
-          : 'Gagal memuat saldo',
-    );
   }
 
   Future<List<WalletTx>> fetchTxs(String address) async {
@@ -66,19 +42,11 @@ class EtherscanSource {
     int attempts = 0;
     while (true) {
       try {
-        final res = await dio.get(
-          _url({
-            'module': 'account',
-            'action': 'txlist',
-            'address': address,
-            'startblock': '0',
-            'endblock': '99999999',
-            'page': '1',
-            'offset': '20',
-            'sort': 'desc',
-          }),
+        final res = await dio.get(Endpoint.etherscanTxs(address));
+        return _parseTxs(
+          EtherscanTxListResponse.fromJson(_asMap(res.data)),
+          address,
         );
-        return _parseTxs(res.data, address);
       } catch (e) {
         final af = mapDioError(e);
         final lower = af.message.toLowerCase();
@@ -93,56 +61,39 @@ class EtherscanSource {
     }
   }
 
-  List<WalletTx> _parseTxs(dynamic data, String address) {
-    final m = data is Map
-        ? Map<String, dynamic>.from(data)
-        : <String, dynamic>{};
-    final status = m['status']?.toString();
-    if (status == '1') {
-      final list = m['result'] is List ? (m['result'] as List) : const [];
+  Map<String, dynamic> _asMap(dynamic data) {
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  List<WalletTx> _parseTxs(EtherscanTxListResponse data, String address) {
+    if (data.status == '1') {
       final addrLower = address.toLowerCase();
-      final txs = <WalletTx>[];
-      for (final raw in list) {
-        if (raw is! Map) continue;
-        final t = Map<String, dynamic>.from(raw);
-        final hash = t['hash']?.toString() ?? '';
-        final to = t['to']?.toString().toLowerCase() ?? '';
-        final isIn = to == addrLower;
-        final valueStr = t['value']?.toString() ?? '0';
-        final wei = BigInt.tryParse(valueStr) ?? BigInt.zero;
-        final amount = wei.toDouble() / 1e18;
-        final tsStr = t['timeStamp']?.toString();
-        final ts = tsStr != null ? int.tryParse(tsStr) : null;
-        final time = ts != null
-            ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+      return data.result.txs.map((tx) {
+        final isIn = tx.to.toLowerCase() == addrLower;
+        final wei = BigInt.tryParse(tx.value) ?? BigInt.zero;
+        final time = tx.timeStamp > 0
+            ? DateTime.fromMillisecondsSinceEpoch(tx.timeStamp * 1000)
             : null;
-        final isError = t['isError']?.toString() == '1';
-        txs.add(
-          WalletTx(
-            id: hash,
-            time: time,
-            isIn: isIn,
-            amountCoin: amount,
-            confirmed: !isError,
-          ),
+        return WalletTx(
+          id: tx.hash,
+          time: time,
+          isIn: isIn,
+          amountCoin: wei.toDouble() / 1e18,
+          confirmed: tx.isError != '1',
         );
-      }
-      return txs;
+      }).toList();
     }
-    final msg = m['message']?.toString() ?? '';
-    final result = m['result']?.toString() ?? '';
-    if (msg.toLowerCase().contains('no transactions')) {
+    if (data.message.toLowerCase().contains('no transactions')) {
       return [];
     }
-    // rate limit retry handled outside? check here too
-    final lower = '$result $msg'.toLowerCase();
+    final lower = '${data.result.error} ${data.message}'.toLowerCase();
     if (lower.contains('rate limit') || lower.contains('max rate')) {
-      throw AppFailure('Terlalu banyak permintaan, coba lagi sebentar');
+      throw const AppFailure('Terlalu banyak permintaan, coba lagi sebentar');
     }
     throw AppFailure(
-      result.isNotEmpty
-          ? result
-          : (msg.isNotEmpty ? msg : 'Gagal memuat transaksi'),
+      data.result.error.isNotEmpty
+          ? data.result.error
+          : (data.message.isNotEmpty ? data.message : 'Gagal memuat transaksi'),
     );
   }
 }
