@@ -13,7 +13,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 const _spaceSize = 14.0;
 const _rowPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
-const _minRowHeight = 0.0;
+const _minRowHeight = 40.0;
 
 enum AssetSortField { name, price, marketCap }
 
@@ -120,15 +120,15 @@ class _AssetTableState extends State<AssetTable> {
           itemCount: items.length,
           itemBuilder: (context, index) => _AssetRow(
             key: ValueKey(items[index].id),
+            onTap: widget.onCoinTap,
             item: items[index],
             market: widget.markets[items[index].id],
             currency: widget.currency,
             marketLoading: widget.marketLoading,
-            onTap: widget.onCoinTap,
           ),
           separatorBuilder: (context, index) => Divider(
             height: 1,
-            thickness: 1,
+            thickness: 0.6,
             color: Theme.of(context).dividerColor,
           ),
         ),
@@ -301,7 +301,7 @@ class const _AssetRow({
   Widget _priceCell(BuildContext context) {
     if (marketLoading) {
       return const Align(
-        alignment: Alignment.centerRight,
+        alignment: .centerRight,
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .end,
@@ -328,11 +328,11 @@ class const _AssetRow({
           price: price,
           priceChangePercentage24h: market?.priceChangePercentage24h,
           currency: currency,
-          fontSize: 12.5,
-          iconSize: 12.5,
-          fontWeight: .w600,
-          letterSpacing: -0.2,
-          spacing: 0.4,
+          fontSize: 13,
+          iconSize: 13,
+          fontWeight: .w700,
+          letterSpacing: -0.4,
+          spacing: 0.8,
         ),
       ),
     );
@@ -362,8 +362,8 @@ class const _AssetRow({
           softWrap: false,
           style: .new(
             fontSize: 14,
-            fontWeight: .w600,
-            letterSpacing: -0.6,
+            fontWeight: .w700,
+            letterSpacing: -0.8,
             fontFeatures: const [FontFeature.tabularFigures()],
             color: defaultTitleColor(context),
           ),
@@ -378,6 +378,7 @@ class const _AssetCell({required final PortofolioModel item})
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 10,
       children: [
         CircleAvatar(
           radius: 14,
@@ -386,12 +387,11 @@ class const _AssetCell({required final PortofolioModel item})
           ),
           backgroundColor: Colors.transparent,
         ),
-        const SizedBox(width: 10),
         Expanded(
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .start,
-            spacing: 1.8,
+            spacing: 2,
             children: [
               Text(
                 item.name,
