@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
-import 'package:foxbit/features/portofolio/presentation/asset_table.dart';
+import 'package:foxbit/features/portofolio/presentation/widgets/asset_table.dart';
 import 'package:foxbit/features/portofolio/presentation/widgets/empty_portofolio.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';

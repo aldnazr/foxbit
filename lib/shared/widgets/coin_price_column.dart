@@ -11,10 +11,10 @@ class const CoinPriceColumn({
   required final num? priceChangePercentage24h,
   required final DisplayCurrency currency,
   final double fontSize = 14.0,
-  final FontWeight fontWeight = FontWeight.w700,
+  final FontWeight fontWeight = .w700,
   final double letterSpacing = -0.8,
   final double spacing = 0.0,
-  final double iconSize = 14.0,
+  final double iconSize = 14,
   final CrossAxisAlignment crossAxisAlignment = .end,
 }) extends StatelessWidget {
   @override
@@ -33,11 +33,12 @@ class const CoinPriceColumn({
             : Text(
                 Formatter.formatCurrency(currentPrice, currency: currency),
                 style: TextStyle(
+                  fontFamily: 'SFPro',
                   fontSize: fontSize,
                   fontWeight: fontWeight,
                   letterSpacing: letterSpacing,
-                  color: defaultTitleColor(context),
                   fontFeatures: const [FontFeature.tabularFigures()],
+                  color: defaultTitleColor(context),
                 ),
               ),
         change24h == null

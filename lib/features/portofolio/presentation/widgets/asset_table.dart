@@ -119,6 +119,7 @@ class _AssetTableState extends State<AssetTable> {
           padding: EdgeInsets.zero,
           itemCount: items.length,
           itemBuilder: (context, index) => _AssetRow(
+            key: ValueKey(items[index].id),
             item: items[index],
             market: widget.markets[items[index].id],
             currency: widget.currency,
@@ -268,6 +269,7 @@ class const _HeaderCell({
 }
 
 class const _AssetRow({
+  super.key,
   required final PortofolioModel item,
   required final MarketModel? market,
   required final DisplayCurrency currency,
@@ -327,8 +329,8 @@ class const _AssetRow({
           priceChangePercentage24h: market?.priceChangePercentage24h,
           currency: currency,
           fontSize: 12.5,
-          iconSize: 13.5,
-          fontWeight: .w700,
+          iconSize: 12.5,
+          fontWeight: .w600,
           letterSpacing: -0.2,
           spacing: 0.4,
         ),
