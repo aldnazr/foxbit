@@ -330,9 +330,9 @@ class const _AssetRow({
           currency: currency,
           fontSize: 13,
           iconSize: 13,
+          fontHeight: 1.12,
           fontWeight: .w700,
-          letterSpacing: -0.4,
-          spacing: 0.8,
+          letterSpacing: -0.6,
         ),
       ),
     );
@@ -363,7 +363,7 @@ class const _AssetRow({
           style: .new(
             fontSize: 14,
             fontWeight: .w700,
-            letterSpacing: -0.8,
+            letterSpacing: -0.4,
             fontFeatures: const [FontFeature.tabularFigures()],
             color: defaultTitleColor(context),
           ),
