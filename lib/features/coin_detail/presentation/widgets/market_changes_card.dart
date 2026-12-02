@@ -59,10 +59,10 @@ class const _MarketChangeCell({
           child: Divider(thickness: 0.8),
         ),
         value == null
-            ? const NullText()
+            ? const NullText(isShrink: false)
             : Text(
                 Formatter.formatPercent(value),
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
                 style: TextStyle(
                   fontSize: 13,
                   letterSpacing: -0.1,
