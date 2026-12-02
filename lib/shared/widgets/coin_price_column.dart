@@ -13,6 +13,8 @@ class const CoinPriceColumn({
   final double fontSize = 14.0,
   final FontWeight fontWeight = FontWeight.w700,
   final double letterSpacing = -0.8,
+  final double spacing = 0.0,
+  final double iconSize = 14.0,
   final CrossAxisAlignment crossAxisAlignment = .end,
 }) extends StatelessWidget {
   @override
@@ -24,6 +26,7 @@ class const CoinPriceColumn({
       mainAxisSize: .min,
       mainAxisAlignment: .center,
       crossAxisAlignment: crossAxisAlignment,
+      spacing: spacing,
       children: [
         currentPrice == null
             ? const NullText()
@@ -43,6 +46,7 @@ class const CoinPriceColumn({
                 change24h > 0,
                 label: Formatter.formatPercent(change24h),
                 fontSize: fontSize,
+                iconSIze: iconSize,
               ),
       ],
     );

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/chart_core.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/chart_core.dart';
 import 'package:foxbit/shared/models/candle_point.dart';
 import 'package:material_ui/material_ui.dart';
 

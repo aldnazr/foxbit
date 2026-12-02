@@ -9,11 +9,8 @@ import 'package:foxbit/shared/models/rwa_models.dart';
 import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
 
-class RwaIssuerDetailPage extends ConsumerWidget {
-  final String id;
-
-  const RwaIssuerDetailPage({super.key, required this.id});
-
+class const RwaIssuerDetailPage({super.key, required final String id})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final issuerAsync = ref.watch(rwaIssuerDetailProvider(id));
@@ -45,14 +42,10 @@ class RwaIssuerDetailPage extends ConsumerWidget {
   }
 }
 
-class _IssuerBody extends StatelessWidget {
-  final RwaIssuerDetail issuer;
-  final RwaFx fx;
-
-  const _IssuerBody({required this.issuer, required this.fx});
-
-  /// API hanya memberi perubahan market cap dalam USD, bukan persen.
-  /// Persen dihitung terhadap nilai 24 jam lalu.
+class const _IssuerBody({
+  required final RwaIssuerDetail issuer,
+  required final RwaFx fx,
+}) extends StatelessWidget {
   double? _changePercent() {
     final cap = issuer.marketCap;
     final change = issuer.marketCapChange24h;

@@ -1,21 +1,22 @@
 import 'dart:async';
 
-import 'package:foxbit/shared/widgets/default_appbar.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/coin_detail/application/coin_detail_controller.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/candle_chart.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/candle_summary.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/chart_formatters.dart';
+import 'package:foxbit/features/coin_detail/presentation/utils/chart_formatters.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_chart.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_summary.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart_type_toggle.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_header.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_skeleton.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/converter_fields.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/line_chart.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/live_price_text.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/price_chart.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/market_changes_card.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/range_chips.dart';
 import 'package:foxbit/features/portofolio/application/portofolio_controller.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/models/candle_point.dart';
@@ -23,10 +24,12 @@ import 'package:foxbit/shared/models/chart_point.dart';
 import 'package:foxbit/shared/models/coin_detail.dart';
 import 'package:foxbit/shared/models/coin_detail_args.dart';
 import 'package:foxbit/shared/models/portofolio_model.dart';
+import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
 import 'package:foxbit/shared/widgets/null_text.dart';
-import 'package:foxbit/shared/widgets/outlined_text_field.dart';
 import 'package:foxbit/shared/widgets/price_change_icon.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class CoinDetailPage extends ConsumerStatefulWidget {
   final String id;
@@ -140,66 +143,11 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
 
     return Scaffold(
       appBar: DefaultAppbar(
-        titleWidget: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (displayImage.isNotEmpty)
-              CircleAvatar(
-                radius: 14,
-                backgroundImage: NetworkImage(
-                  displayImage.replaceAll('/large/', '/small/'),
-                ),
-                backgroundColor: Colors.transparent,
-              ),
-            const SizedBox(width: 7),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      displaySymbol.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    if (displayRank != null)
-                      Card.filled(
-                        color: defaultPrimaryContainer(context),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDesign.r8),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          child: Text(
-                            '#$displayRank',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: defaultOnPrimaryContainer(context),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                SizedBox(
-                  width: 150,
-                  child: Text(
-                    displayName,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: defaultOnPrimaryContainer(context),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+        titleWidget: CoinDetailHeader(
+          image: displayImage,
+          symbol: displaySymbol,
+          name: displayName,
+          rank: displayRank,
         ),
         actions: [
           IconButton(
@@ -281,7 +229,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
                     )
                   : IgnorePointer(
                       ignoring: state.isRangeLoading,
-                      child: PriceChart(
+                      child: LineChart(
                         points: points,
                         currency: currency,
                         lineColor: points.first.price <= points.last.price
@@ -490,7 +438,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _RangeChips(
+                  RangeChips(
                     ranges: _ranges,
                     selected: range,
                     onSelected: (r) {
@@ -519,13 +467,13 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
                     const SizedBox(height: 16),
                   ] else
                     const SizedBox(height: 16),
-                  _MarketChangesCard(
+                  MarketChangesCard(
                     changes: detail.marketData.changes,
                     positive: positive,
                     negative: negative,
                   ),
                   const SizedBox(height: 16.0),
-                  _ConverterFields(
+                  ConverterFields(
                     coinController: _textCoinController,
                     currencyController: _textCurrencyController,
                     imageUrl: detail.image.small,
@@ -548,210 +496,3 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
 }
 
 String _rangeChangeLabel(String range) => range == '1D' ? '24H' : range;
-
-class const _MarketChangesCard({
-  required final Map<String, double?> changes,
-  required final Color positive,
-  required final Color negative,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: .circular(AppDesign.r10)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (final entry in changes.entries)
-              Expanded(
-                child: _MarketChangeCell(
-                  label: entry.key.toUpperCase(),
-                  change: entry.value,
-                  positive: positive,
-                  negative: negative,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class const _MarketChangeCell({
-  required final String label,
-  required final double? change,
-  required final Color positive,
-  required final Color negative,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final value = change;
-    return Column(
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: .w600,
-            letterSpacing: -0.1,
-          ),
-        ),
-        const SizedBox(
-          width: double.infinity,
-          height: 16,
-          child: Divider(thickness: 0.8),
-        ),
-        value == null
-            ? const NullText()
-            : Text(
-                Formatter.formatPercent(value),
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  letterSpacing: -0.1,
-                  color: value >= 0 ? positive : negative,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-      ],
-    );
-  }
-}
-
-class const _ConverterFields({
-  required final TextEditingController coinController,
-  required final TextEditingController currencyController,
-  required final String imageUrl,
-  required final String currencyLabel,
-  required final ValueChanged<String> onCoinChanged,
-  required final ValueChanged<String> onCurrencyChanged,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedTextField(
-            controller: coinController,
-            prefixIcon: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: CircleAvatar(
-                radius: 1,
-                foregroundImage: NetworkImage(imageUrl),
-                foregroundColor: Colors.transparent,
-              ),
-            ),
-            onChanged: onCoinChanged,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: OutlinedTextField(
-            controller: currencyController,
-            prefixIcon: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  currencyLabel,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            onChanged: onCurrencyChanged,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class const _RangeChips({
-  required final List<String> ranges,
-  required final String selected,
-  required final ValueChanged<String> onSelected,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: .horizontal,
-        child: Row(
-          spacing: 8,
-          children: [
-            for (final range in ranges)
-              _RangeChip(
-                label: range,
-                selected: selected == range,
-                onTap: () => onSelected(range),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class const _RangeChip({
-  required final String label,
-  required final bool selected,
-  required final VoidCallback onTap,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final accent = appAccentColor(context);
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : AppDesign.base;
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: duration,
-        curve: AppDesign.curve,
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 36),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: selected
-              ? accent.withValues(alpha: 0.18)
-              : defaultContainer(context),
-          borderRadius: BorderRadius.circular(AppDesign.full),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppDesign.full),
-            splashColor: accent.withValues(alpha: 0.14),
-            highlightColor: Colors.transparent,
-            hoverColor: accent.withValues(alpha: 0.08),
-            focusColor: accent.withValues(alpha: 0.16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Center(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    letterSpacing: -0.15,
-                    fontWeight: selected ? .w700 : .w500,
-                    color: selected
-                        ? defaultTitleColor(context)
-                        : defaultSecondaryColor(context),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
