@@ -41,7 +41,7 @@ class const MarketChangesCard({
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
         child: candles != null && candles.length >= 2 && candleScrub != null
-            ? ValueListenableBuilder<CandlePoint?>(
+            ? ValueListenableBuilder(
                 valueListenable: candleScrub,
                 builder: (context, scrub, _) => scrub == null
                     ? changesRow

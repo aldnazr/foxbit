@@ -33,53 +33,54 @@ class const CandleSummary({
     }
 
     return Padding(
-      padding: const .symmetric(vertical: 2.0),
+      padding: const .symmetric(vertical: 2.0, horizontal: 16),
       child: Column(
         mainAxisSize: .min,
         spacing: 10,
         children: [
-          Row(children: [buildCell(entries[0]), buildCell(entries[1])]),
-          Row(children: [buildCell(entries[2]), buildCell(entries[3])]),
+          Row(
+            spacing: 8,
+            children: [buildCell(entries[0]), buildCell(entries[1])],
+          ),
+          Row(
+            spacing: 8,
+            children: [buildCell(entries[2]), buildCell(entries[3])],
+          ),
         ],
       ),
     );
   }
 }
 
-class _SummaryCell extends StatelessWidget {
-  const _SummaryCell({
-    required this.label,
-    required this.value,
-    required this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color valueColor;
-
+class const _SummaryCell({
+  required final String label,
+  required final String value,
+  required final Color valueColor,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: .center,
       spacing: 8,
       children: [
         Text(
           label,
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
+            fontWeight: .w500,
             color: defaultSecondaryColor(context),
           ),
         ),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: .ellipsis,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: .w600,
-            letterSpacing: -0.3,
-            color: valueColor,
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: .w600,
+              letterSpacing: -0.3,
+              color: valueColor,
+            ),
           ),
         ),
       ],
