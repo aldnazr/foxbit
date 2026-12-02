@@ -8,7 +8,6 @@ import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/coin_detail/application/coin_detail_controller.dart';
 import 'package:foxbit/features/coin_detail/presentation/utils/chart_formatters.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_chart.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_summary.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart_type_toggle.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_header.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_skeleton.dart';
@@ -453,24 +452,14 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
                   ),
                   const SizedBox(height: 12),
                   SizedBox(height: 230, child: chartArea),
-                  if (candles != null && candles.length >= 2) ...[
-                    const SizedBox(height: 8),
-                    ValueListenableBuilder<CandlePoint?>(
-                      valueListenable: _candleScrub,
-                      builder: (context, scrub, _) => CandleSummary(
-                        candle: scrub ?? candles.last,
-                        currency: currency,
-                        upColor: positive,
-                        downColor: negative,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ] else
-                    const SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   MarketChangesCard(
                     changes: detail.marketData.changes,
                     positive: positive,
                     negative: negative,
+                    currency: currency,
+                    candles: candles,
+                    candleScrub: _candleScrub,
                   ),
                   const SizedBox(height: 16.0),
                   ConverterFields(
