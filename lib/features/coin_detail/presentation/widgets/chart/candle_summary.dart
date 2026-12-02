@@ -15,55 +15,70 @@ class const CandleSummary({
   Widget build(BuildContext context) {
     final valueColor = candle.isUp ? upColor : downColor;
     final entries = [
-      ('O', candle.open),
-      ('H', candle.high),
-      ('L', candle.low),
-      ('C', candle.close),
+      ('Open', candle.open),
+      ('High', candle.high),
+      ('Close', candle.close),
+      ('Low', candle.low),
     ];
 
-    return Row(
-      children: [
-        for (final (index, (label, value)) in entries.indexed) ...[
-          if (index > 0) const SizedBox(width: 8),
-          Expanded(
-            child: _SummaryCell(
-              label: label,
-              value: Formatter.formatCurrency(value, currency: currency),
-              valueColor: valueColor,
-            ),
-          ),
+    Widget buildCell((String, dynamic) entry) {
+      final (label, value) = entry;
+      return Expanded(
+        child: _SummaryCell(
+          label: label,
+          value: Formatter.formatCurrency(value, currency: currency),
+          valueColor: valueColor,
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const .symmetric(vertical: 2.0),
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 10,
+        children: [
+          Row(children: [buildCell(entries[0]), buildCell(entries[1])]),
+          Row(children: [buildCell(entries[2]), buildCell(entries[3])]),
         ],
-      ],
+      ),
     );
   }
 }
 
-class const _SummaryCell({
-  required final String label,
-  required final String value,
-  required final Color valueColor,
-}) extends StatelessWidget {
+class _SummaryCell extends StatelessWidget {
+  const _SummaryCell({
+    required this.label,
+    required this.value,
+    required this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final Color valueColor;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisAlignment: .center,
+      spacing: 8,
       children: [
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: defaultSecondaryColor(context),
           ),
         ),
-        const SizedBox(height: 2),
         Text(
           value,
           maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          overflow: .ellipsis,
           style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            fontWeight: .w600,
+            letterSpacing: -0.3,
             color: valueColor,
           ),
         ),

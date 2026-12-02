@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:foxbit/app/design/app_design.dart';
+import 'package:foxbit/core/utils/display_currency.dart';
 import 'package:foxbit/core/utils/formatter.dart';
+import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_summary.dart';
+import 'package:foxbit/shared/models/candle_point.dart';
 import 'package:foxbit/shared/widgets/null_text.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,27 +12,47 @@ class const MarketChangesCard({
   required final Map<String, double?> changes,
   required final Color positive,
   required final Color negative,
+  required final DisplayCurrency currency,
+  final List<CandlePoint>? candles,
+  final ValueListenable<CandlePoint?>? candleScrub,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final candles = this.candles;
+    final candleScrub = this.candleScrub;
+
+    final changesRow = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (final entry in changes.entries)
+          Expanded(
+            child: _MarketChangeCell(
+              label: entry.key.toUpperCase(),
+              change: entry.value,
+              positive: positive,
+              negative: negative,
+            ),
+          ),
+      ],
+    );
+
     return Card(
       shape: RoundedRectangleBorder(borderRadius: .circular(AppDesign.r10)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (final entry in changes.entries)
-              Expanded(
-                child: _MarketChangeCell(
-                  label: entry.key.toUpperCase(),
-                  change: entry.value,
-                  positive: positive,
-                  negative: negative,
-                ),
-              ),
-          ],
-        ),
+        child: candles != null && candles.length >= 2 && candleScrub != null
+            ? ValueListenableBuilder<CandlePoint?>(
+                valueListenable: candleScrub,
+                builder: (context, scrub, _) => scrub == null
+                    ? changesRow
+                    : CandleSummary(
+                        candle: scrub,
+                        currency: currency,
+                        upColor: positive,
+                        downColor: negative,
+                      ),
+              )
+            : changesRow,
       ),
     );
   }
