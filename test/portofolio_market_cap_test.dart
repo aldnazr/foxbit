@@ -21,7 +21,7 @@ PortofolioModel _coin(String id, String symbol, String name, int rank) {
 }
 
 void main() {
-  testWidgets('market cap column sorts ascending and descending', (
+  testWidgets('market cap column sorts descending then ascending', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -33,8 +33,8 @@ void main() {
     addTearDown(() => FlutterError.onError = originalOnError);
 
     final items = [
-      _coin('bitcoin', 'btc', 'Bitcoin', 1),
       _coin('ethereum', 'eth', 'Ethereum', 2),
+      _coin('bitcoin', 'btc', 'Bitcoin', 1),
       _coin('solana', 'sol', 'Solana', 3),
     ];
     final markets = {
@@ -81,20 +81,77 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kap.'), findsOneWidget);
+    expect(find.text('Kapitalisasi Pasar'), findsOneWidget);
 
     double topOf(String name) => tester.getTopLeft(find.text(name)).dy;
 
-    expect(topOf('Bitcoin'), lessThan(topOf('Ethereum')));
-
-    await tester.tap(find.text('Kap.'));
-    await tester.pumpAndSettle();
-    expect(topOf('Solana'), lessThan(topOf('Ethereum')));
     expect(topOf('Ethereum'), lessThan(topOf('Bitcoin')));
+    expect(topOf('Bitcoin'), lessThan(topOf('Solana')));
 
-    await tester.tap(find.text('Kap.'));
+    await tester.tap(find.text('Kapitalisasi Pasar'));
     await tester.pumpAndSettle();
     expect(topOf('Bitcoin'), lessThan(topOf('Ethereum')));
     expect(topOf('Ethereum'), lessThan(topOf('Solana')));
+
+    await tester.tap(find.text('Kapitalisasi Pasar'));
+    await tester.pumpAndSettle();
+    expect(topOf('Solana'), lessThan(topOf('Ethereum')));
+    expect(topOf('Ethereum'), lessThan(topOf('Bitcoin')));
+  });
+
+  testWidgets('tapping a row opens the coin detail route', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (details.exception is NetworkImageLoadException) return;
+      originalOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = originalOnError);
+
+    final items = [_coin('bitcoin', 'btc', 'Bitcoin', 1)];
+    final markets = {
+      'bitcoin': const MarketModel(
+        id: 'bitcoin',
+        currentPrice: 100,
+        marketCap: 100,
+      ),
+    };
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          portofolioControllerProvider.overrideWithBuild(
+            (ref, notifier) => items,
+          ),
+          portofolioMarketsProvider(DisplayCurrency.usd)
+              .overrideWith((ref) async => markets),
+        ],
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const PortofolioPage(),
+              ),
+              GoRoute(
+                path: '/coin/:id',
+                builder: (context, state) => Scaffold(
+                  body: Text('detail-${state.pathParameters['id']}'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bitcoin'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('detail-bitcoin'), findsOneWidget);
   });
 }
