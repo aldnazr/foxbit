@@ -50,9 +50,17 @@ class Formatter {
   }
 
   static String formatPercent(num percentage) {
-    final formatter = NumberFormat.decimalPattern('id_ID');
+    final magnitude = percentage.abs();
+    final decimals = magnitude >= 1000
+        ? 0
+        : magnitude >= 100
+        ? 1
+        : 2;
+    final formatter = NumberFormat.decimalPattern('id_ID')
+      ..maximumFractionDigits = decimals
+      ..minimumFractionDigits = 0;
     final formatted = formatter.format(
-      double.parse(percentage.toStringAsFixed(2)),
+      double.parse(percentage.toStringAsFixed(decimals)),
     );
     return '${formatted.replaceFirst('-', '')}%';
   }

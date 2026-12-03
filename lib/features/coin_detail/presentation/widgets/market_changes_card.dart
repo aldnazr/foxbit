@@ -69,15 +69,7 @@ class const _MarketChangeCell({
     final value = change;
     return Column(
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: .w600,
-            letterSpacing: -0.1,
-            fontFeatures: [.tabularFigures()],
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 13, fontWeight: .w600)),
         const SizedBox(
           width: double.infinity,
           height: 16,
@@ -85,15 +77,16 @@ class const _MarketChangeCell({
         ),
         value == null
             ? const NullText(text: '—', isShrink: false)
-            : Text(
-                Formatter.formatPercent(value),
-                overflow: .ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  letterSpacing: -0.1,
-                  color: value >= 0 ? positive : negative,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: [.tabularFigures()],
+            : Padding(
+                padding: const .symmetric(horizontal: 3),
+                child: Text(
+                  Formatter.formatPercent(value),
+                  overflow: .ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: value >= 0 ? positive : negative,
+                    fontWeight: .w600,
+                  ),
                 ),
               ),
       ],
