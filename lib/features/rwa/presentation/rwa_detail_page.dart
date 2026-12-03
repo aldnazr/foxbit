@@ -7,6 +7,7 @@ import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_changes_card
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_chart_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_market_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_perps_card.dart';
+import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_skeleton.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_token_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
@@ -22,6 +23,7 @@ class RwaDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detailAsync = ref.watch(rwaDetailProvider(id));
+    final detail = detailAsync.value;
     final fx = ref.watch(rwaFxProvider).value;
 
     Future<void> refresh() async {
@@ -34,19 +36,21 @@ class RwaDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: DefaultAppbar(
         titleWidget: AssetDetailHeader(
-          image: detailAsync.value?.image.small ?? '',
-          symbol: detailAsync.value?.symbol ?? '',
-          name: detailAsync.value?.name ?? '',
+          image: detail?.image.small ?? '',
+          symbol: detail?.symbol ?? '',
+          name: detail?.name ?? '',
+          loading: detail == null && detailAsync.isLoading,
+          assetType: detail?.assetType,
         ),
       ),
       body: detailAsync.when(
-        loading: () => const RwaPageSkeleton(),
+        loading: () => const RwaDetailSkeleton(),
         error: (e, _) => ErrorHandler(
           errorText: e.toString(),
           onPressed: () => ref.invalidate(rwaDetailProvider(id)),
         ),
         data: (detail) => fx == null
-            ? const RwaPageSkeleton()
+            ? const RwaDetailSkeleton()
             : RefreshIndicator(
                 onRefresh: refresh,
                 child: _DetailBody(detail: detail, fx: fx),
@@ -81,8 +85,6 @@ class _DetailBody extends StatelessWidget {
         MediaQuery.viewPaddingOf(context).bottom + 24,
       ),
       children: [
-        // RwaDetailHero(detail: detail, fx: fx),
-        // const SizedBox(height: 20),
         if (data == null)
           const RwaMessageCard(
             icon: Icons.search_off,

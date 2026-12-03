@@ -6,12 +6,11 @@ import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 import 'package:foxbit/shared/widgets/coin_price_column.dart';
 
-class RwaMarketTile extends StatelessWidget {
-  final RwaMarket item;
-  final RwaFx fx;
-
-  const RwaMarketTile({super.key, required this.item, required this.fx});
-
+class const RwaMarketTile({
+  super.key,
+  required final RwaMarket item,
+  required final RwaFx fx,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = item.tokenizedMarketData;
@@ -26,10 +25,7 @@ class RwaMarketTile extends StatelessWidget {
       key: ValueKey(item.id),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
       onTap: () => context.push('/rwa/${Uri.encodeComponent(item.id)}'),
-      leading: RwaAvatar(
-        label: item.name,
-        imageUrl: item.image.replaceAll('/large/', '/small/'),
-      ),
+      leading: RwaAvatar(label: item.name, imageUrl: item.image),
       title: Text(
         item.name,
         maxLines: 1,

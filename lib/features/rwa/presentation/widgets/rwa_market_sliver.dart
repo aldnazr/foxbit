@@ -8,11 +8,8 @@ import 'package:foxbit/features/rwa/presentation/widgets/rwa_market_tile.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 
 /// Pasar RWA (`/rwas/markets`) dengan paginasi otomatis.
-class RwaMarketSliver extends ConsumerWidget {
-  final String? assetType;
-
-  const RwaMarketSliver({super.key, required this.assetType});
-
+class const RwaMarketSliver({super.key, required final String? assetType})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = rwaMarketsControllerProvider(assetType);

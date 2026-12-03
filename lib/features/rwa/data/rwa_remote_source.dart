@@ -4,11 +4,7 @@ import 'package:foxbit/core/network/dio_error_mapper.dart';
 import 'package:foxbit/data/api/endpoint.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 
-class RwaRemoteSource {
-  final Dio dio;
-
-  RwaRemoteSource(this.dio);
-
+class RwaRemoteSource(final Dio dio) {
   Future<List<RwaSummary>> fetchList() async {
     try {
       final res = await dio.get(Endpoint.rwaList());
@@ -29,11 +25,7 @@ class RwaRemoteSource {
   }) async {
     try {
       final res = await dio.get(
-        Endpoint.rwaMarkets(
-          assetType: assetType,
-          page: page,
-          perPage: perPage,
-        ),
+        Endpoint.rwaMarkets(assetType: assetType, page: page, perPage: perPage),
       );
       final data = res.data is List ? res.data as List : const [];
       final items = <RwaMarket>[];
