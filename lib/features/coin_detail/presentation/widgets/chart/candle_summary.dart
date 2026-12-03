@@ -33,17 +33,17 @@ class const CandleSummary({
     }
 
     return Padding(
-      padding: const .symmetric(vertical: 2.0, horizontal: 16),
+      padding: const .symmetric(vertical: 2.0, horizontal: 14),
       child: Column(
         mainAxisSize: .min,
         spacing: 10,
         children: [
           Row(
-            spacing: 8,
+            spacing: 10,
             children: [buildCell(entries[0]), buildCell(entries[1])],
           ),
           Row(
-            spacing: 8,
+            spacing: 10,
             children: [buildCell(entries[2]), buildCell(entries[3])],
           ),
         ],
@@ -62,12 +62,17 @@ class const _SummaryCell({
     return Row(
       spacing: 8,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: .w500,
-            color: defaultSecondaryColor(context),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 40),
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: .w500,
+              color: defaultSecondaryColor(context),
+            ),
           ),
         ),
         Flexible(
