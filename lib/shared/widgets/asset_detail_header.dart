@@ -8,7 +8,7 @@ class const AssetDetailHeader({
   super.key,
   required final String image,
   required final String symbol,
-  required final String name,
+  final String? name,
   final String? assetType,
   final int? rank,
   final bool loading = false,
@@ -64,18 +64,20 @@ class const AssetDetailHeader({
                   ),
               ],
             ),
-            SizedBox(
-              width: 150,
-              child: Text(
-                name,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: defaultOnPrimaryContainer(context),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+            name != null
+                ? SizedBox(
+                    width: 150,
+                    child: Text(
+                      name!,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: defaultOnPrimaryContainer(context),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  )
+                : SizedBox.shrink(),
           ],
         ),
       ],

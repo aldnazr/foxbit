@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foxbit/shared/widgets/asset_detail_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/rwa/application/rwa_providers.dart';
@@ -24,7 +25,12 @@ class const RwaIssuerDetailPage({super.key, required final String id})
     }
 
     return Scaffold(
-      appBar: DefaultAppbar(title: issuerAsync.value?.name ?? 'Penerbit RWA'),
+      appBar: DefaultAppbar(
+        titleWidget: AssetDetailHeader(
+          image: issuerAsync.value?.image?.small ?? '',
+          symbol: issuerAsync.value?.name ?? '',
+        ),
+      ),
       body: issuerAsync.when(
         loading: () => const RwaPageSkeleton(),
         error: (e, _) => ErrorHandler(
@@ -71,41 +77,6 @@ class const _IssuerBody({
         MediaQuery.viewPaddingOf(context).bottom + 24,
       ),
       children: [
-        Row(
-          children: [
-            RwaAvatar(
-              label: issuer.name,
-              imageUrl: issuer.image?.small,
-              radius: 26,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    issuer.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Penerbit RWA',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: defaultSecondaryColor(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -115,7 +86,7 @@ class const _IssuerBody({
                 const RwaSectionLabel('PASAR TOKEN TERBITAN'),
                 const SizedBox(height: 12),
                 RwaStatRow(
-                  label: 'Kapitalisasi pasar',
+                  label: 'Kapitalisasi pasar/24J',
                   value: cap == null ? '--' : fx.compact(cap),
                   trailing: percent == null ? null : RwaPercentText(percent),
                 ),
