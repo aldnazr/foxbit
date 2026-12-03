@@ -69,7 +69,14 @@ class const _MarketChangeCell({
     final value = change;
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: .w600)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            letterSpacing: -0.2,
+            fontWeight: .w600,
+          ),
+        ),
         const SizedBox(
           width: double.infinity,
           height: 16,
@@ -84,6 +91,7 @@ class const _MarketChangeCell({
                   overflow: .ellipsis,
                   style: TextStyle(
                     fontSize: 13,
+                    letterSpacing: -0.2,
                     color: value >= 0 ? positive : negative,
                     fontWeight: .w600,
                   ),
