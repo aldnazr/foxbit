@@ -15,10 +15,15 @@ class const AssetDetailHeader({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    if (loading) return const _AssetDetailHeaderSkeleton();
+    if (loading) {
+      return _AssetDetailHeaderSkeleton(
+        titleWidth: name == null ? 120 : 44,
+        showName: name != null,
+      );
+    }
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: .center,
       children: [
         if (image.isNotEmpty)
           CircleAvatar(
@@ -30,7 +35,7 @@ class const AssetDetailHeader({
           ),
         const SizedBox(width: 7),
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Row(
               children: [
@@ -85,9 +90,10 @@ class const AssetDetailHeader({
   }
 }
 
-class _AssetDetailHeaderSkeleton extends StatelessWidget {
-  const _AssetDetailHeaderSkeleton();
-
+class const _AssetDetailHeaderSkeleton({
+  required final double titleWidth,
+  required final bool showName,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -102,16 +108,18 @@ class _AssetDetailHeaderSkeleton extends StatelessWidget {
               )
             : null,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: const [
-            Bone.circle(size: 28),
-            SizedBox(width: 7),
+          crossAxisAlignment: .center,
+          children: [
+            const Bone.circle(size: 28),
+            const SizedBox(width: 7),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
-                Bone.text(fontSize: 14, width: 44),
-                SizedBox(height: 2),
-                Bone.text(fontSize: 14, width: 104),
+                Bone.text(fontSize: 14, width: titleWidth),
+                if (showName) ...[
+                  const SizedBox(height: 2),
+                  const Bone.text(fontSize: 14, width: 104),
+                ],
               ],
             ),
           ],

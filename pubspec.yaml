@@ -2,7 +2,7 @@ name: foxbit
 description: "A cypto project."
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 1.5.6+34
+version: 1.5.7+35
 
 environment:
   sdk: ^3.13.0

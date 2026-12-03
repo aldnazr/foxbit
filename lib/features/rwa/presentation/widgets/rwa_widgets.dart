@@ -352,7 +352,9 @@ class RwaFooterNote extends StatelessWidget {
   }
 }
 
-/// Kerangka pemuatan untuk halaman detail RWA dan penerbit.
+/// Kerangka pemuatan halaman detail penerbit RWA. Susunannya mengikuti isi
+/// halaman sebenarnya: kartu statistik pasar, daftar token, lalu catatan
+/// pembaruan.
 class RwaPageSkeleton extends StatelessWidget {
   const RwaPageSkeleton({super.key});
 
@@ -369,35 +371,114 @@ class RwaPageSkeleton extends StatelessWidget {
                 color: AppDesign.surfaceAlt(Theme.of(context).brightness),
               )
             : null,
-        child: SingleChildScrollView(
+        child: ListView(
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Row(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            8,
+            20,
+            MediaQuery.viewPaddingOf(context).bottom + 24,
+          ),
+          children: const [
+            _IssuerStatsCard(),
+            SizedBox(height: 24),
+            Bone.text(fontSize: 11, width: 140),
+            SizedBox(height: 12),
+            _IssuerTokenCard(),
+            SizedBox(height: 8),
+            _IssuerTokenCard(),
+            SizedBox(height: 16),
+            Center(child: Bone.text(fontSize: 11, width: 232)),
+            SizedBox(height: 4),
+            Center(child: Bone.text(fontSize: 11, width: 264)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IssuerStatsCard extends StatelessWidget {
+  const _IssuerStatsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Bone.text(fontSize: 11, width: 136),
+            SizedBox(height: 12),
+            _IssuerStatRow(labelWidth: 148, valueWidth: 64, showTrailing: true),
+            SizedBox(height: 12),
+            _IssuerStatRow(labelWidth: 78, valueWidth: 56),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IssuerStatRow extends StatelessWidget {
+  final double labelWidth;
+  final double valueWidth;
+  final bool showTrailing;
+
+  const _IssuerStatRow({
+    required this.labelWidth,
+    required this.valueWidth,
+    this.showTrailing = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(child: Bone.text(fontSize: 14, width: labelWidth)),
+        const SizedBox(width: 12),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Bone.text(fontSize: 14, width: valueWidth),
+            if (showTrailing) ...[
+              const SizedBox(width: 8),
+              const Bone.text(fontSize: 13, width: 48),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _IssuerTokenCard extends StatelessWidget {
+  const _IssuerTokenCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 16, 12, 16),
+        child: Row(
+          children: [
+            Bone.circle(size: 36),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Bone.circle(size: 44),
-                  SizedBox(width: 12),
-                  Expanded(child: Bone.text(words: 2)),
+                  Bone.text(fontSize: 14, width: 120),
+                  SizedBox(height: 2),
+                  Bone.text(fontSize: 12, width: 48),
                 ],
               ),
-              const SizedBox(height: 20),
-              const Bone.text(words: 2, fontSize: 32),
-              const SizedBox(height: 16),
-              Bone(
-                width: double.infinity,
-                height: 180,
-                borderRadius: BorderRadius.circular(AppDesign.r24),
-              ),
-              const SizedBox(height: 12),
-              Bone(
-                width: double.infinity,
-                height: 150,
-                borderRadius: BorderRadius.circular(AppDesign.r24),
-              ),
-            ],
-          ),
+            ),
+            Bone.icon(size: 24),
+          ],
         ),
       ),
     );

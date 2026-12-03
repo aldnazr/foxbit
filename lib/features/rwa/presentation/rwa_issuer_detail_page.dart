@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foxbit/shared/widgets/asset_detail_header.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:foxbit/core/utils/util.dart';
 import 'package:foxbit/features/rwa/application/rwa_providers.dart';
 import 'package:foxbit/features/rwa/domain/rwa_fx.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_token_card.dart';
@@ -29,6 +28,7 @@ class const RwaIssuerDetailPage({super.key, required final String id})
         titleWidget: AssetDetailHeader(
           image: issuerAsync.value?.image?.small ?? '',
           symbol: issuerAsync.value?.name ?? '',
+          loading: issuerAsync.value == null && issuerAsync.isLoading,
         ),
       ),
       body: issuerAsync.when(
