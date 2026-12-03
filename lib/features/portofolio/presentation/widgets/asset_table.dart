@@ -226,7 +226,7 @@ class const _HeaderCell({
       child: SizedBox(
         height: 48,
         child: Align(
-          alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: alignRight ? .centerRight : .centerLeft,
           child: Row(
             mainAxisSize: .min,
             children: [
@@ -316,21 +316,21 @@ class const _AssetRow({
 
     final price = market?.currentPrice;
     if (price == null) {
-      return const Align(alignment: Alignment.centerRight, child: NullText());
+      return const Align(alignment: .centerRight, child: NullText());
     }
 
     return Align(
-      alignment: Alignment.centerRight,
+      alignment: .centerRight,
       child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerRight,
+        fit: .scaleDown,
+        alignment: .centerRight,
         child: CoinPriceColumn(
           price: price,
           priceChangePercentage24h: market?.priceChangePercentage24h,
           currency: currency,
-          fontSize: 12.5,
+          fontSize: 13,
+          fontHeight: 1.15,
           iconSize: 12,
-          spacing: 0.5,
           letterSpacing: -0.2,
         ),
       ),
@@ -340,21 +340,21 @@ class const _AssetRow({
   Widget _capCell(BuildContext context) {
     if (marketLoading) {
       return const Align(
-        alignment: Alignment.centerRight,
+        alignment: .centerRight,
         child: Bone(width: 64, height: 12, uniRadius: 4),
       );
     }
 
     final marketCap = market?.marketCap;
     if (marketCap == null) {
-      return const Align(alignment: Alignment.centerRight, child: NullText());
+      return const Align(alignment: .centerRight, child: NullText());
     }
 
     return Align(
-      alignment: Alignment.centerRight,
+      alignment: .centerRight,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        alignment: Alignment.centerRight,
+        alignment: .centerRight,
         child: Text(
           Formatter.formatCompactCurrency(marketCap, currency),
           maxLines: 1,
@@ -440,20 +440,20 @@ class const AssetTableSkeleton({super.key}) extends StatelessWidget {
                 children: const [
                   Expanded(
                     child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: .centerLeft,
                       child: Bone(width: 36, height: 10, uniRadius: 4),
                     ),
                   ),
                   Expanded(
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: .centerRight,
                       child: Bone(width: 62, height: 10, uniRadius: 4),
                     ),
                   ),
                   SizedBox(width: _spaceSize),
                   Expanded(
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: .centerRight,
                       child: Bone(width: 72, height: 10, uniRadius: 4),
                     ),
                   ),
@@ -513,7 +513,7 @@ class const _SkeletonRow() extends StatelessWidget {
             const Expanded(
               flex: 1,
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: .centerRight,
                 child: Column(
                   mainAxisSize: .min,
                   crossAxisAlignment: .end,
@@ -529,7 +529,7 @@ class const _SkeletonRow() extends StatelessWidget {
             const Expanded(
               flex: 1,
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: .centerRight,
                 child: Bone(width: 64, height: 12, uniRadius: 4),
               ),
             ),

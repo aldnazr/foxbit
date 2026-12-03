@@ -21,7 +21,7 @@ class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
           child: Image.asset('assets/app_logo.png', fit: .scaleDown),
         ),
       ),
-      titleSpacing: 5,
+      titleSpacing: 3,
       title: Text.rich(
         TextSpan(
           children: [
