@@ -2,12 +2,12 @@ import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/util.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const CoinDetailHeader({
+class const AssetDetailHeader({
   super.key,
   required final String image,
   required final String symbol,
   required final String name,
-  required final int? rank,
+  final int? rank,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

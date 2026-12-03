@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:foxbit/core/utils/util.dart';
+import 'package:foxbit/shared/widgets/asset_detail_header.dart';
 import 'package:foxbit/features/rwa/application/rwa_providers.dart';
 import 'package:foxbit/features/rwa/domain/rwa_fx.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_changes_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_chart_card.dart';
-import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_hero.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_market_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_perps_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_token_card.dart';
@@ -13,6 +12,7 @@ import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RwaDetailPage extends ConsumerWidget {
   final String id;
@@ -32,7 +32,13 @@ class RwaDetailPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: DefaultAppbar(title: detailAsync.value?.name ?? 'Detail RWA'),
+      appBar: DefaultAppbar(
+        titleWidget: AssetDetailHeader(
+          image: detailAsync.value?.image.small ?? '',
+          symbol: detailAsync.value?.symbol ?? '',
+          name: detailAsync.value?.name ?? '',
+        ),
+      ),
       body: detailAsync.when(
         loading: () => const RwaPageSkeleton(),
         error: (e, _) => ErrorHandler(
@@ -75,8 +81,8 @@ class _DetailBody extends StatelessWidget {
         MediaQuery.viewPaddingOf(context).bottom + 24,
       ),
       children: [
-        RwaDetailHero(detail: detail, fx: fx),
-        const SizedBox(height: 20),
+        // RwaDetailHero(detail: detail, fx: fx),
+        // const SizedBox(height: 20),
         if (data == null)
           const RwaMessageCard(
             icon: Icons.search_off,

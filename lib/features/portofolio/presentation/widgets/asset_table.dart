@@ -13,7 +13,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 const _spaceSize = 14.0;
 const _rowPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
-const _minRowHeight = 40.0;
+const _minRowHeight = 38.0;
 
 enum AssetSortField { name, price, marketCap }
 
