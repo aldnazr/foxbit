@@ -1,16 +1,22 @@
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/core/utils/util.dart';
+import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class const AssetDetailHeader({
   super.key,
   required final String image,
   required final String symbol,
   required final String name,
+  final String? assetType,
   final int? rank,
+  final bool loading = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    if (loading) return const _AssetDetailHeaderSkeleton();
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -36,7 +42,7 @@ class const AssetDetailHeader({
                   ),
                 ),
                 const SizedBox(width: 4),
-                if (rank != null)
+                if (rank != null || assetType != null)
                   Card.filled(
                     color: defaultPrimaryContainer(context),
                     shape: RoundedRectangleBorder(
@@ -45,7 +51,9 @@ class const AssetDetailHeader({
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       child: Text(
-                        '#$rank',
+                        assetType != null
+                            ? rwaTypeLabel(assetType!).toUpperCase()
+                            : '#$rank',
                         style: TextStyle(
                           fontSize: 11,
                           color: defaultOnPrimaryContainer(context),
@@ -71,6 +79,42 @@ class const AssetDetailHeader({
           ],
         ),
       ],
+    );
+  }
+}
+
+class _AssetDetailHeaderSkeleton extends StatelessWidget {
+  const _AssetDetailHeaderSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Semantics(
+      container: true,
+      label: 'Memuat header aset',
+      child: Skeletonizer.zone(
+        effect: reduceMotion
+            ? SolidColorEffect(
+                color: AppDesign.surfaceAlt(Theme.of(context).brightness),
+              )
+            : null,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: const [
+            Bone.circle(size: 28),
+            SizedBox(width: 7),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Bone.text(fontSize: 14, width: 44),
+                SizedBox(height: 2),
+                Bone.text(fontSize: 14, width: 104),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
