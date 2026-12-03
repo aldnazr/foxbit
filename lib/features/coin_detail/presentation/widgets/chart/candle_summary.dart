@@ -72,6 +72,7 @@ class const _SummaryCell({
               fontSize: 14,
               fontWeight: .w500,
               color: defaultSecondaryColor(context),
+              fontFeatures: [.tabularFigures()],
             ),
           ),
         ),

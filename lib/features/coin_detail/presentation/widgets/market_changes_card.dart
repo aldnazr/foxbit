@@ -75,6 +75,7 @@ class const _MarketChangeCell({
             fontSize: 13,
             fontWeight: .w600,
             letterSpacing: -0.1,
+            fontFeatures: [.tabularFigures()],
           ),
         ),
         const SizedBox(
@@ -92,6 +93,7 @@ class const _MarketChangeCell({
                   letterSpacing: -0.1,
                   color: value >= 0 ? positive : negative,
                   fontWeight: FontWeight.w600,
+                  fontFeatures: [.tabularFigures()],
                 ),
               ),
       ],
