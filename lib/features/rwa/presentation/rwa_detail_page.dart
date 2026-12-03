@@ -1,18 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:foxbit/core/utils/util.dart';
+import 'package:foxbit/shared/widgets/asset_detail_header.dart';
 import 'package:foxbit/features/rwa/application/rwa_providers.dart';
 import 'package:foxbit/features/rwa/domain/rwa_fx.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_changes_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_chart_card.dart';
-import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_hero.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_market_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_perps_card.dart';
+import 'package:foxbit/features/rwa/presentation/widgets/rwa_detail_skeleton.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_token_card.dart';
 import 'package:foxbit/features/rwa/presentation/widgets/rwa_widgets.dart';
 import 'package:foxbit/shared/models/rwa_models.dart';
 import 'package:foxbit/shared/widgets/default_appbar.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RwaDetailPage extends ConsumerWidget {
   final String id;
@@ -22,6 +23,7 @@ class RwaDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detailAsync = ref.watch(rwaDetailProvider(id));
+    final detail = detailAsync.value;
     final fx = ref.watch(rwaFxProvider).value;
 
     Future<void> refresh() async {
@@ -32,15 +34,23 @@ class RwaDetailPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: DefaultAppbar(title: detailAsync.value?.name ?? 'Detail RWA'),
+      appBar: DefaultAppbar(
+        titleWidget: AssetDetailHeader(
+          image: detail?.image.small ?? '',
+          symbol: detail?.symbol ?? '',
+          name: detail?.name ?? '',
+          loading: detail == null && detailAsync.isLoading,
+          assetType: detail?.assetType,
+        ),
+      ),
       body: detailAsync.when(
-        loading: () => const RwaPageSkeleton(),
+        loading: () => const RwaDetailSkeleton(),
         error: (e, _) => ErrorHandler(
           errorText: e.toString(),
           onPressed: () => ref.invalidate(rwaDetailProvider(id)),
         ),
         data: (detail) => fx == null
-            ? const RwaPageSkeleton()
+            ? const RwaDetailSkeleton()
             : RefreshIndicator(
                 onRefresh: refresh,
                 child: _DetailBody(detail: detail, fx: fx),
@@ -75,8 +85,6 @@ class _DetailBody extends StatelessWidget {
         MediaQuery.viewPaddingOf(context).bottom + 24,
       ),
       children: [
-        RwaDetailHero(detail: detail, fx: fx),
-        const SizedBox(height: 20),
         if (data == null)
           const RwaMessageCard(
             icon: Icons.search_off,

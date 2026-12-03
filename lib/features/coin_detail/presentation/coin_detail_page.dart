@@ -9,7 +9,7 @@ import 'package:foxbit/features/coin_detail/application/coin_detail_controller.d
 import 'package:foxbit/features/coin_detail/presentation/utils/chart_formatters.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart/candle_chart.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart_type_toggle.dart';
-import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_header.dart';
+import 'package:foxbit/shared/widgets/asset_detail_header.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/coin_detail_skeleton.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/converter_fields.dart';
 import 'package:foxbit/features/coin_detail/presentation/widgets/chart/line_chart.dart';
@@ -142,7 +142,7 @@ class _CoinDetailPageState extends ConsumerState<CoinDetailPage>
 
     return Scaffold(
       appBar: DefaultAppbar(
-        titleWidget: CoinDetailHeader(
+        titleWidget: AssetDetailHeader(
           image: displayImage,
           symbol: displaySymbol,
           name: displayName,

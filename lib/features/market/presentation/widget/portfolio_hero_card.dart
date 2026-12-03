@@ -115,7 +115,10 @@ class const PortfolioHeroCard({super.key}) extends ConsumerWidget {
                 child: _AggregatedSparkline(series: series, accent: accent),
               )
             else if (summaryAsync.isLoading)
-              const Expanded(flex: 4, child: Bone(height: 72)),
+              const Expanded(
+                flex: 4,
+                child: Bone(height: 72, uniRadius: AppDesign.r16),
+              ),
           ],
         ),
       ),
