@@ -11,7 +11,7 @@ class const CoinPriceColumn({
   required final num? priceChangePercentage24h,
   required final DisplayCurrency currency,
   final double fontSize = 14,
-  final FontWeight fontWeight = .w600,
+  final FontWeight fontWeight = .bold,
   final double? fontHeight,
   final double? letterSpacing = -0.4,
   final double spacing = 0.5,

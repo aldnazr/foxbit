@@ -112,86 +112,73 @@ class const CryptoTabBar({super.key}) extends ConsumerWidget {
 
               final coin = markets[index];
               final spark = coin.sparklineIn7d?.price;
-              return Column(
-                children: [
-                  ListTile(
-                    key: ValueKey(coin.id),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                    onTap: () {
-                      if (coin.id == null) return;
-                      context.push(
-                        '/coin/${coin.id}',
-                        extra: CoinDetailArgs(
-                          id: coin.id!,
-                          name: coin.name,
-                          symbol: coin.symbol,
-                          image: coin.image,
-                          marketCapRank: coin.marketCapRank?.toInt(),
-                        ),
-                      );
-                    },
-                    leading: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 24,
-                          child: Text(
-                            '${coin.marketCapRank ?? '-'}',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        CircleAvatar(
-                          radius: 20,
-                          foregroundImage: coin.image != null
-                              ? NetworkImage(
-                                  coin.image!.replaceAll(
-                                    '/large/',
-                                    '/small_2x/',
-                                  ),
-                                )
-                              : null,
-                          backgroundColor: Colors.transparent,
-                        ),
-                      ],
+              return ListTile(
+                key: ValueKey(coin.id),
+                dense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                onTap: () {
+                  if (coin.id == null) return;
+                  context.push(
+                    '/coin/${coin.id}',
+                    extra: CoinDetailArgs(
+                      id: coin.id!,
+                      name: coin.name,
+                      symbol: coin.symbol,
+                      image: coin.image,
+                      marketCapRank: coin.marketCapRank?.toInt(),
                     ),
-                    title: Text(
-                      coin.name ?? '',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                  );
+                },
+                leading: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 24,
+                      child: Text(
+                        '${coin.marketCapRank ?? '-'}',
+                        textAlign: .center,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: 13, fontWeight: .w600),
                       ),
                     ),
-                    subtitle: Text(
-                      (coin.symbol ?? '').toUpperCase(),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 12, letterSpacing: 0.5),
+                    const SizedBox(width: 8),
+                    CircleAvatar(
+                      radius: 20,
+                      foregroundImage: coin.image != null
+                          ? NetworkImage(
+                              coin.image!.replaceAll('/large/', '/small_2x/'),
+                            )
+                          : null,
+                      backgroundColor: Colors.transparent,
                     ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CoinPriceColumn(
-                          price: coin.currentPrice,
-                          priceChangePercentage24h:
-                              coin.priceChangePercentage24h,
-                          currency: currency,
-                        ),
-                        if (spark != null && spark.length > 2) ...[
-                          const SizedBox(width: 14),
-                          _MicroSparkline(
-                            prices: spark,
-                            isUp: (coin.priceChangePercentage24h ?? 0) > 0,
-                          ),
-                        ],
-                      ],
+                  ],
+                ),
+                title: Text(
+                  coin.name ?? '',
+                  style: const TextStyle(fontSize: 14, fontWeight: .w600),
+                ),
+                subtitle: Text(
+                  (coin.symbol ?? '').toUpperCase(),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(fontSize: 12, letterSpacing: 0.5),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CoinPriceColumn(
+                      price: coin.currentPrice,
+                      priceChangePercentage24h: coin.priceChangePercentage24h,
+                      currency: currency,
                     ),
-                  ),
-                ],
+                    if (spark != null && spark.length > 2) ...[
+                      const SizedBox(width: 14),
+                      _MicroSparkline(
+                        prices: spark,
+                        isUp: (coin.priceChangePercentage24h ?? 0) > 0,
+                      ),
+                    ],
+                  ],
+                ),
               );
             },
           ),
