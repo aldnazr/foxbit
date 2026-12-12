@@ -207,7 +207,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     final biometricEnabled = ref.watch(biometricControllerProvider);
     final useBiometric =
-        !auth.isAuthenticated && auth.hasPin && biometricEnabled && !_showPin;
+        !auth.isAuthenticated &&
+        auth.hasPin &&
+        auth.appLockEnabled &&
+        biometricEnabled &&
+        !_showPin;
 
     if (useBiometric) {
       _scheduleBiometric();

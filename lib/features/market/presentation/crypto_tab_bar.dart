@@ -155,7 +155,7 @@ class const CryptoTabBar({super.key}) extends ConsumerWidget {
                 ),
                 title: Text(
                   coin.name ?? '',
-                  style: const TextStyle(fontSize: 14, fontWeight: .w600),
+                  style: const TextStyle(fontSize: 15, fontWeight: .w600),
                 ),
                 subtitle: Text(
                   (coin.symbol ?? '').toUpperCase(),

@@ -1,3 +1,4 @@
+import 'package:foxbit/features/auth/application/auth_controller.dart';
 import 'package:foxbit/features/auth/application/biometric_controller.dart';
 import 'package:foxbit/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,14 +47,19 @@ class _BiometricSettingTileState extends ConsumerState<BiometricSettingTile> {
   @override
   Widget build(BuildContext context) {
     final enabled = ref.watch(biometricControllerProvider);
+    final appLockEnabled =
+        ref.watch(authControllerProvider).value?.appLockEnabled ?? true;
+    final lockOff = !appLockEnabled;
 
     return SwitchListTile(
       value: enabled,
-      onChanged: _busy ? null : _toggle,
+      onChanged: (_busy || lockOff) ? null : _toggle,
       secondary: const SettingsIconBadge(icon: Icons.fingerprint),
       title: const Text('Biometric Authentication'),
-      subtitle: const Text(
-        'Use fingerprint or face recognition to unlock the application',
+      subtitle: Text(
+        lockOff
+            ? 'Aktifkan kunci aplikasi terlebih dahulu'
+            : 'Use fingerprint or face recognition to unlock the application',
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:foxbit/app/design/app_design.dart';
 import 'package:foxbit/features/auth/application/auth_controller.dart';
+import 'package:foxbit/features/auth/presentation/change_pin_page.dart';
 import 'package:foxbit/features/auth/presentation/login_page.dart';
 import 'package:foxbit/features/auth/presentation/splash_page.dart';
 import 'package:foxbit/features/coin_detail/presentation/coin_detail_page.dart';
@@ -65,6 +66,11 @@ GoRouter router(Ref ref) {
         path: '/settings',
         pageBuilder: (context, state) =>
             _fadeSlidePage(key: state.pageKey, child: const SettingPage()),
+      ),
+      GoRoute(
+        path: '/settings/change-pin',
+        pageBuilder: (context, state) =>
+            _fadeSlidePage(key: state.pageKey, child: const ChangePinPage()),
       ),
       GoRoute(
         path: '/coin/:id',

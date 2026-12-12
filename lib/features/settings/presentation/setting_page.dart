@@ -1,5 +1,6 @@
-import 'package:foxbit/features/settings/presentation/widgets/app_lock_setting_tile.dart';
+import 'package:foxbit/features/settings/presentation/widgets/app_lock_toggle_tile.dart';
 import 'package:foxbit/features/settings/presentation/widgets/biometric_setting_tile.dart';
+import 'package:foxbit/features/settings/presentation/widgets/change_pin_setting_tile.dart';
 import 'package:foxbit/features/settings/presentation/widgets/currency_setting_tile.dart';
 import 'package:foxbit/features/settings/presentation/widgets/theme_setting_tile.dart';
 import 'package:foxbit/shared/widgets/default_appbar.dart';
@@ -24,9 +25,11 @@ class const SettingPage({super.key}) extends StatelessWidget {
                   Divider(height: 1, thickness: 0.7),
                   CurrencySettingTile(),
                   Divider(height: 1, thickness: 0.7),
+                  AppLockToggleTile(),
+                  Divider(height: 1, thickness: 0.7),
                   BiometricSettingTile(),
                   Divider(height: 1, thickness: 0.7),
-                  AppLockSettingTile(),
+                  ChangePinSettingTile(),
                 ],
               ),
             ),

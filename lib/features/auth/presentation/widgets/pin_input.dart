@@ -187,69 +187,68 @@ class _PinInputState extends State<PinInput> {
         ? AppDesign.negative(brightness)
         : AppDesign.primary(brightness);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final gap = constraints.maxWidth < 320 ? AppDesign.s4 : AppDesign.s8;
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Row(
-            children: [
-              for (var index = 0; index < _length; index++) ...[
-                if (index > 0) SizedBox(width: gap),
-                Expanded(
-                  child: Semantics(
-                    label: 'Digit ${index + 1}',
-                    child: SizedBox(
-                      height: 58,
-                      child: TextField(
-                        controller: _controllers[index],
-                        focusNode: _focusNodes[index],
-                        autofocus: index == 0,
-                        readOnly: !widget.enabled,
-                        obscureText: !_isEmpty(_controllers[index].text),
-                        textAlign: TextAlign.center,
-                        keyboardType: TextInputType.number,
-                        textInputAction: index == _length - 1
-                            ? TextInputAction.done
-                            : TextInputAction.next,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        cursorColor: focusColor,
-                        style: TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: AppDesign.textPrimary(brightness),
-                        ),
-                        decoration: InputDecoration(
-                          counterText: '',
-                          contentPadding: EdgeInsets.zero,
-                          filled: true,
-                          fillColor: AppDesign.surfaceAlt(brightness),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppDesign.r16),
-                            borderSide: BorderSide(color: borderColor),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppDesign.r16),
-                            borderSide: BorderSide(
-                              color: focusColor,
-                              width: 1.4,
-                            ),
-                          ),
-                        ),
-                        inputFormatters: const [_SingleDigitFormatter()],
-                        onTap: () => _selectSlot(index),
-                        onChanged: (value) => _handleChanged(index, value),
+    // No LayoutBuilder here: AlertDialog wraps its content in
+    // IntrinsicWidth, and LayoutBuilder cannot answer intrinsic
+    // dimension queries. Size the gap from the screen width instead.
+    final gap = MediaQuery.sizeOf(context).width < 320
+        ? AppDesign.s4
+        : AppDesign.s8;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: Row(
+        children: [
+          for (var index = 0; index < _length; index++) ...[
+            if (index > 0) SizedBox(width: gap),
+            Expanded(
+              child: Semantics(
+                label: 'Digit ${index + 1}',
+                child: SizedBox(
+                  height: 58,
+                  child: TextField(
+                    controller: _controllers[index],
+                    focusNode: _focusNodes[index],
+                    autofocus: index == 0,
+                    readOnly: !widget.enabled,
+                    obscureText: !_isEmpty(_controllers[index].text),
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    textInputAction: index == _length - 1
+                        ? TextInputAction.done
+                        : TextInputAction.next,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    cursorColor: focusColor,
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppDesign.textPrimary(brightness),
+                    ),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      contentPadding: EdgeInsets.zero,
+                      filled: true,
+                      fillColor: AppDesign.surfaceAlt(brightness),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppDesign.r16),
+                        borderSide: BorderSide(color: borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppDesign.r16),
+                        borderSide: BorderSide(color: focusColor, width: 1.4),
                       ),
                     ),
+                    inputFormatters: const [_SingleDigitFormatter()],
+                    onTap: () => _selectSlot(index),
+                    onChanged: (value) => _handleChanged(index, value),
                   ),
                 ),
-              ],
-            ],
-          ),
-        );
-      },
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
