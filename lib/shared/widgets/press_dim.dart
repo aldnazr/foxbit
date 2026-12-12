@@ -1,35 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-class PressDim extends StatefulWidget {
-  const PressDim({
-    super.key,
-    required this.child,
-    this.onTap,
-    this.onLongPress,
-    this.semanticLabel,
-    this.borderRadius,
-    this.padding = EdgeInsets.zero,
-    this.dimOpacity = 0.62,
-    this.desaturation = 0.85,
-    this.pressDuration = const Duration(milliseconds: 110),
-    this.releaseDuration = const Duration(milliseconds: 220),
-    this.pressCurve = Curves.easeOut,
-    this.releaseCurve = Curves.easeOutCubic,
-  }) : assert(dimOpacity >= 0 && dimOpacity <= 1),
-       assert(desaturation >= 0 && desaturation <= 1);
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
-  final String? semanticLabel;
-  final BorderRadius? borderRadius;
-  final EdgeInsetsGeometry padding;
-  final double dimOpacity;
-  final double desaturation;
-  final Duration pressDuration;
-  final Duration releaseDuration;
-  final Curve pressCurve;
-  final Curve releaseCurve;
+class const PressDim({
+  super.key,
+  required final Widget child,
+  final VoidCallback? onTap,
+  final VoidCallback? onLongPress,
+  final String? semanticLabel,
+  final BorderRadius? borderRadius,
+  final EdgeInsetsGeometry padding = EdgeInsets.zero,
+  final double dimOpacity = 0.62,
+  final double desaturation = 0.85,
+  final Duration pressDuration = const Duration(milliseconds: 110),
+  final Duration releaseDuration = const Duration(milliseconds: 220),
+  final Curve pressCurve = Curves.easeOut,
+  final Curve releaseCurve = Curves.easeOutCubic,
+}) extends StatefulWidget {
+  this
+    : assert(dimOpacity >= 0 && dimOpacity <= 1),
+      assert(desaturation >= 0 && desaturation <= 1);
 
   @override
   State<PressDim> createState() => _PressDimState();
@@ -42,6 +30,8 @@ class _PressDimState extends State<PressDim>
     duration: widget.pressDuration,
     reverseDuration: widget.releaseDuration,
   );
+
+  bool _isFocused = false;
 
   @override
   void dispose() {
@@ -93,42 +83,62 @@ class _PressDimState extends State<PressDim>
     final focusColor = Theme.of(context).colorScheme.primary
         .withValues(alpha: 0.14);
 
+    Widget content = Padding(
+      padding: widget.padding,
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: widget.child,
+        builder: (context, child) {
+          final t = _controller.value;
+          if (t == 0) return child!;
+
+          final saturation = 1 - (widget.desaturation * t).clamp(0.0, 1.0);
+          final opacity = 1 - (1 - widget.dimOpacity) * t;
+
+          return Opacity(
+            opacity: opacity,
+            child: ColorFiltered(
+              colorFilter: _saturationFilter(saturation),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+
+    if (widget.borderRadius != null) {
+      content = ClipRRect(borderRadius: widget.borderRadius!, child: content);
+    }
+
     return Semantics(
       button: enabled,
       label: widget.semanticLabel,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: widget.onTap,
-          onLongPress: widget.onLongPress,
-          onHighlightChanged: enabled ? _handleHighlightChanged : null,
-          borderRadius: widget.borderRadius,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          hoverColor: focusColor.withValues(alpha: 0.06),
-          focusColor: focusColor,
-          child: Padding(
-            padding: widget.padding,
-            child: AnimatedBuilder(
-              animation: _controller,
-              child: widget.child,
-              builder: (context, child) {
-                final t = _controller.value;
-                if (t == 0) return child!;
-
-                final saturation =
-                    1 - (widget.desaturation * t).clamp(0.0, 1.0);
-                final opacity = 1 - (1 - widget.dimOpacity) * t;
-
-                return Opacity(
-                  opacity: opacity,
-                  child: ColorFiltered(
-                    colorFilter: _saturationFilter(saturation),
-                    child: child,
-                  ),
-                );
-              },
-            ),
+      child: Focus(
+        canRequestFocus: enabled,
+        onFocusChange: (focused) {
+          if (_isFocused != focused) {
+            setState(() => _isFocused = focused);
+          }
+        },
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: widget.borderRadius,
+            color: _isFocused ? focusColor : null,
+          ),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            onLongPress: widget.onLongPress,
+            onTapDown: enabled ? (_) => _handleHighlightChanged(true) : null,
+            onTapUp: enabled ? (_) => _handleHighlightChanged(false) : null,
+            onTapCancel: enabled ? () => _handleHighlightChanged(false) : null,
+            onLongPressStart: enabled
+                ? (_) => _handleHighlightChanged(true)
+                : null,
+            onLongPressEnd: enabled
+                ? (_) => _handleHighlightChanged(false)
+                : null,
+            child: content,
           ),
         ),
       ),

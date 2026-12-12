@@ -1,3 +1,4 @@
+import 'package:foxbit/shared/widgets/press_dim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:foxbit/app/design/app_design.dart';
@@ -82,7 +83,7 @@ class NewsList extends StatelessWidget {
 
   Widget _compactTile(BuildContext context, NewsItem item) {
     final secondary = defaultSecondaryColor(context);
-    return InkWell(
+    return PressDim(
       onTap: () => _open(context, item.link),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppDesign.s16),

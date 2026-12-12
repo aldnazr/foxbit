@@ -11,9 +11,7 @@ import 'package:foxbit/features/insight/presentation/widgets/news_list.dart';
 import 'package:foxbit/features/settings/application/currency_controller.dart';
 import 'package:foxbit/shared/widgets/error_handler.dart';
 
-class InsightPage extends ConsumerWidget {
-  const InsightPage({super.key});
-
+class const InsightPage({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currency = ref.watch(currencyControllerProvider);
@@ -181,7 +179,7 @@ class _GlobalMarketSkeleton extends StatelessWidget {
               for (var i = 0; i < 4; i++) ...[
                 if (i > 0) const SizedBox(height: 12),
                 const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: .spaceBetween,
                   children: [
                     Bone.text(words: 2, fontSize: 14),
                     Bone.text(words: 2, fontSize: 14),
@@ -196,9 +194,7 @@ class _GlobalMarketSkeleton extends StatelessWidget {
   }
 }
 
-class _NewsSkeleton extends StatelessWidget {
-  const _NewsSkeleton();
-
+class const _NewsSkeleton() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SkeletonZone(
