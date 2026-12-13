@@ -149,7 +149,7 @@ class _TabPillsDelegate({
                         tabs[i],
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: selected ? .w700 : .w500,
+                          fontWeight: selected ? .bold : .w500,
                           color: selected
                               ? defaultTitleColor(context)
                               : defaultSecondaryColor(context),
