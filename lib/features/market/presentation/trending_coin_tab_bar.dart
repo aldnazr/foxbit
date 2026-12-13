@@ -126,10 +126,7 @@ class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
                             '${index + 1}',
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                ?.copyWith(fontSize: 13, fontWeight: .w600),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -142,10 +139,7 @@ class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
                     ),
                     title: Text(
                       coin.name,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: const .new(fontSize: 15, fontWeight: .w600),
                     ),
                     subtitle: Text(
                       coin.symbol.toUpperCase(),

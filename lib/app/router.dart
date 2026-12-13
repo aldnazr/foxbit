@@ -32,9 +32,10 @@ GoRouter router(Ref ref) {
       final authAsync = ref.read(authControllerProvider);
       final location = state.matchedLocation;
       final isLoginRoute = location == '/login';
+      final isSplashRoute = location == '/splash';
 
       if (authAsync.isLoading) {
-        return location == '/splash' ? null : '/splash';
+        return isSplashRoute ? null : '/splash';
       }
 
       final authState = authAsync.value;
@@ -45,7 +46,7 @@ GoRouter router(Ref ref) {
       if (!authState.isAuthenticated && !isLoginRoute) {
         return '/login';
       }
-      if (authState.isAuthenticated && isLoginRoute) {
+      if (authState.isAuthenticated && (isLoginRoute || isSplashRoute)) {
         return '/market';
       }
       return null;

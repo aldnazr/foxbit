@@ -165,7 +165,7 @@ class const CryptoTabBar({super.key}) extends ConsumerWidget {
                         ?.copyWith(fontSize: 12, letterSpacing: 0.5),
                   ),
                   trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: .min,
                     children: [
                       CoinPriceColumn(
                         price: coin.currentPrice,
