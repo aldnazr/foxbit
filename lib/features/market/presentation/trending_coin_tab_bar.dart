@@ -1,3 +1,4 @@
+import 'package:foxbit/shared/widgets/press_dim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,9 +103,8 @@ class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
 
               return Column(
                 children: [
-                  ListTile(
+                  PressDim(
                     key: ValueKey(coin.id),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                     onTap: () {
                       context.push(
                         '/coin/${coin.id}',
@@ -117,39 +117,44 @@ class const TrendingCoinTabBar({super.key}) extends ConsumerWidget {
                         ),
                       );
                     },
-                    leading: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 24,
-                          child: Text(
-                            '${index + 1}',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(fontSize: 13, fontWeight: .w600),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                      ),
+                      leading: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            child: Text(
+                              '${index + 1}',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontSize: 13, fontWeight: .w600),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        CircleAvatar(
-                          radius: 22,
-                          foregroundImage: NetworkImage(coin.large),
-                          backgroundColor: Colors.transparent,
-                        ),
-                      ],
-                    ),
-                    title: Text(
-                      coin.name,
-                      style: const .new(fontSize: 15, fontWeight: .w600),
-                    ),
-                    subtitle: Text(
-                      coin.symbol.toUpperCase(),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 12, letterSpacing: 0.5),
-                    ),
-                    trailing: CoinPriceColumn(
-                      price: price,
-                      priceChangePercentage24h: priceChange,
-                      currency: currency,
+                          const SizedBox(width: 8),
+                          CircleAvatar(
+                            radius: 22,
+                            foregroundImage: NetworkImage(coin.large),
+                            backgroundColor: Colors.transparent,
+                          ),
+                        ],
+                      ),
+                      title: Text(
+                        coin.name,
+                        style: const .new(fontSize: 15, fontWeight: .w600),
+                      ),
+                      subtitle: Text(
+                        coin.symbol.toUpperCase(),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: 12, letterSpacing: 0.5),
+                      ),
+                      trailing: CoinPriceColumn(
+                        price: price,
+                        priceChangePercentage24h: priceChange,
+                        currency: currency,
+                      ),
                     ),
                   ),
                 ],
